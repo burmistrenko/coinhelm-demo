@@ -169,8 +169,7 @@ export default function NeutralGridPanel({ exchange, tradingMode, showSetup = fa
         onStateChange({ loaded: true, runs: runs.map(item => item.run) });
       }
     } catch (e) {
-      if (protectionId && !protectionAccepted) operations.failProtection(protectionId,e.message);
-      if (!protectionId && alive.current && current.current === scope) { setError(e.message); setLoading(false); }
+      if (alive.current && current.current === scope) { setError(e.message); setLoading(false); }
     }
   }
   useEffect(() => {

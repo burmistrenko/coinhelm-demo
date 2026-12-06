@@ -13,6 +13,7 @@ from uuid import UUID
 import psycopg
 from fastapi import Depends, APIRouter, HTTPException, Query, Request, Response, status
 
+from .demo import snapshot_value
 from .auth import CurrentUser, client_ip, public_user
 from .dashboard import DashboardService, ExchangeConnectionError
 from .exchange.bybit import BybitError
@@ -525,6 +526,8 @@ def _exchange_account_view(row: dict, security) -> dict:
         "apiKeyMasked": masked_secret(key), "apiSecretMasked": masked_secret(secret),
         "verifiedAt": row["verified_at"].isoformat() if row["verified_at"] else None,
         "verificationStatus": row["verification_status"],
+        # Read-only demo: no keys are stored; show the placeholder masks instead.
+        **({} if key else (snapshot_value(row["exchange"], "connection") or {})),
     }
 
 
@@ -858,6 +861,9 @@ def binance_preflight_status(account_id: str, request: Request, user: CurrentUse
     row = _scoped_profiles(request).exchange_connection(str(user['id']),account_id)
     if not row or row['exchange'] != 'BINANCE':
         raise HTTPException(status_code=404,detail='Binance account not found.')
+    demo = snapshot_value('BINANCE', 'binancePreflight')
+    if demo is not None:
+        return demo
     facts = BinanceFactsRepository(request.app.state.database).preflight(account_id)
     if not facts or facts.get('verifiedAt') != str(row.get('verified_at')) or facts.get('tradingMode') != row['trading_mode']:
         return {'api':'NOT_CHECKED','warnings':[]}

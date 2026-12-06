@@ -38,3 +38,5 @@ enabled = false
 # guest_email = "demo@coinhelm.app"
 # guest_password = "change-me"
 # snapshot_label = "2026-12-06"
+# Placeholder balances, positions and open orders shown on the dashboard.
+# account_snapshot_file = "/app/demo/account_snapshot.json"

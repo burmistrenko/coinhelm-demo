@@ -13,6 +13,7 @@ import { useAccount } from '../app/AccountContext';
 import MarketCandlestickChart from '../features/market/components/MarketCandlestickChart';
 import MarketComparisonChart from '../features/market/components/MarketComparisonChart';
 import { marketCandleFailure } from '../features/market/marketCandleFailure.js';
+import { demoState } from '../api/demoMode';
 import {
   chartCandles, coinName, compareCandles, marketColorsForSymbols, marketOptions, marketPeriods,
   marketFreshnessText, marketRefreshOutcome, mergeMarketSeries, normalizeSymbol, percentText, priceText,
@@ -84,6 +85,8 @@ function MarketContent({ api, workspace, navigation }) {
   const options = useMemo(() => sortMarketSymbols([...marketOptions, ...discovered, ...symbols]), [symbols, discovered]);
 
   const persist = useCallback((settings) => {
+    // The read-only demo keeps the chosen coins and period in the page only.
+    if (demoState().enabled) return;
     workspaceWrites = workspaceWrites.then(() => api.saveMarketWorkspace(settings)).then(() => {
       if (mounted.current) setSavingError('');
     }).catch((failure) => { if (mounted.current) setSavingError(failure.message); });

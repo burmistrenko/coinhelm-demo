@@ -117,6 +117,7 @@ import { isTerminalGridStatus, gridPositionForSymbol, visibleWorkingGridSymbols,
 import { coinName, marketOptions, normalizeSymbol } from '../features/market/marketComparison';
 import GridCoinTitle, { GridStrategyBadge } from '../features/grid/components/GridCoinTitle';
 import { currentGridAccounting, gridEconomicsKey, gridEconomicsValues, gridMarkRows, gridEconomicsMessages } from '../features/grid/gridEconomics';
+import { demoState } from '../api/demoMode';
 
 const MAX_COINS = 12;
 const money = (value, digits = 2) => (typeof value === 'number' || typeof value === 'string') && String(value).trim() !== '' && Number.isFinite(Number(value)) ? Number(value).toLocaleString('en-US', { maximumFractionDigits: digits }) : '—';
@@ -2994,7 +2995,7 @@ function GridWorkspace({ accountId, tradingMode, exchange }) {
     {!gridMarketSymbols.length ? <Alert severity="info" id="grid-market-view-disabled-reason">To view in Market, you need active or selected Grid coins.</Alert> : null}
     {gridError ? <Alert severity="warning" action={<Button color="inherit" size="small" onClick={() => loadGrid(false)}>Retry</Button>}>The Grid state was temporarily not updated: {gridError}</Alert> : null}
     {liveBlocked ? <Alert severity="warning">The LIVE key can be verified and saved, but new LIVE entries are currently disabled on the server. Closing the position and its TP/SL remain available.</Alert> : null}
-    {!data.workerOnline ? <Alert severity="warning">Calculation and saving are available. The actual launch is blocked until a separate Grid-worker is turned on by the operator.</Alert> : null}
+    {!data.workerOnline && !demoState().enabled ? <Alert severity="warning">Calculation and saving are available. The actual launch is blocked until a separate Grid-worker is turned on by the operator.</Alert> : null}
 
 
 

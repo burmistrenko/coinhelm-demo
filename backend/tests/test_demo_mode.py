@@ -64,3 +64,70 @@ def test_middleware_refuses_writes_and_passes_reads_and_login():
     refused = client.post("/api/grid/multi/start")
     assert refused.status_code == 405
     assert refused.json() == {"detail": READ_ONLY_MESSAGE, "code": READ_ONLY_CODE}
+
+
+# --- placeholder account data -------------------------------------------------
+
+from pathlib import Path
+
+from coinhelm.demo import account_snapshot, clear_account_snapshot, load_account_snapshot
+
+SNAPSHOT = Path(__file__).resolve().parents[2] / "deploy" / "demo" / "account_snapshot.json"
+
+
+@pytest.fixture
+def snapshot():
+    assert load_account_snapshot(SNAPSHOT)
+    yield
+    clear_account_snapshot()
+
+
+def test_no_placeholder_data_unless_loaded():
+    clear_account_snapshot()
+    assert account_snapshot("BYBIT", "summary") is None
+    assert load_account_snapshot(SNAPSHOT.with_name("missing.json")) is False
+
+
+@pytest.mark.parametrize("exchange", ["BYBIT", "BINANCE"])
+def test_placeholder_sections_match_dashboard_shapes(snapshot, exchange):
+    summary = account_snapshot(exchange, "summary")
+    account = summary["account"]
+    assert summary["asOf"] and account["asset"] == "USDT"
+    for key in ("equity", "walletBalance", "unrealisedPnl", "availableUsdt", "availableUsdtBasis", "inWorkUsdt"):
+        assert account[key], key
+    positions = account_snapshot(exchange, "positions")
+    assert positions["positions"] and {order["symbol"] for order in positions["openOrders"]} <= {
+        position["symbol"] for position in positions["positions"]}
+    orders = account_snapshot(exchange, "open-orders")["openOrders"]
+    assert orders and all(order["orderId"] and order["status"] for order in orders)
+    assert account_snapshot(exchange, "closed-trades") is None
+
+
+def test_placeholder_sections_are_copies(snapshot):
+    account_snapshot("BYBIT", "summary")["account"]["equity"] = "0"
+    assert account_snapshot("BYBIT", "summary")["account"]["equity"] != "0"
+
+
+def test_dashboard_uses_placeholder_data_without_keys(snapshot):
+    from coinhelm.dashboard import DashboardService
+
+    service = DashboardService.__new__(DashboardService)
+    row = {"id": "acc", "title": "Bybit Demo", "exchange": "BYBIT", "trading_mode": "DEMO"}
+    service._profiles = type("Profiles", (), {"exchange_connection": lambda self, user, account: row})()
+    annotated = []
+    service._annotate = lambda user, account, result, include_closed_order_ids: annotated.append(sorted(result))
+    result = service.load_section("user", "acc", "positions")
+    assert result["exchangeAccount"]["title"] == "Bybit Demo"
+    assert result["positions"] and "openOrders" not in result
+    assert annotated and "openOrders" in annotated[0]
+
+
+def test_connection_placeholders(snapshot):
+    from coinhelm.demo import snapshot_value
+
+    for exchange in ("BYBIT", "BINANCE"):
+        masks = snapshot_value(exchange, "connection")
+        assert masks["apiKeyMasked"] and masks["apiSecretMasked"]
+    check = snapshot_value("BINANCE", "binancePreflight")
+    assert check["api"] == "OK" and check["warnings"] == [] and check["fees"]
+    assert snapshot_value("BYBIT", "binancePreflight") is None

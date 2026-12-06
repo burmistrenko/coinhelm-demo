@@ -18,6 +18,8 @@ export default function GridOperationsProvider({ children }) {
   const protectionRef = useRef([]); protectionRef.current = protectionEdits;
   const queue = useRef(Promise.resolve());
   const alive = useRef(true);
+  // Poll fast only while an operation is in flight; otherwise slowly, and not at all in a hidden tab.
+  const busy = useRef(false); busy.current = items.length > 0 || pending.length > 0;
   const refresh = useCallback(() => {
     // Serialize status reads: the read after submit must start after submit,
     // rather than reusing a pre-submit response that could briefly unlock UI.
@@ -35,7 +37,10 @@ export default function GridOperationsProvider({ children }) {
   useEffect(() => {
     alive.current = true;
     let timer;
-    const poll = async () => { await refresh(); if (alive.current) timer = window.setTimeout(poll, 2000); };
+    const poll = async () => {
+      if (document.visibilityState !== 'hidden') await refresh();
+      if (alive.current) timer = window.setTimeout(poll, busy.current ? 2000 : 10000);
+    };
     poll();
     const visible = () => { if (document.visibilityState === 'visible') refresh(); };
     document.addEventListener('visibilitychange', visible);

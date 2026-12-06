@@ -1,0 +1,243 @@
+{
+  "_comment": "Placeholder account data for the read-only demo. The demo has no exchange API keys, so the sections below stand in for the private exchange reads (balances, positions, open orders, key masks, the Binance connection check). Shapes match the /api/dashboard/* responses; values are illustrative.",
+  "asOf": "2026-12-06T12:00:00+00:00",
+  "BYBIT": {
+    "summary": {
+      "account": {
+        "asset": "USDT",
+        "equity": "10459.69",
+        "walletBalance": "10398.12",
+        "unrealisedPnl": "61.57",
+        "availableUsdt": "9836.07",
+        "availableUsdtBasis": "BYBIT_ISOLATED_USDT_AFTER_NATIVE_RESERVES",
+        "availableUsdtMessage": "After position and open order margin. Grid budgets are not deducted separately.",
+        "inWorkUsdt": "562.05"
+      }
+    },
+    "positions": {
+      "positions": [
+        {
+          "symbol": "XRPUSDT",
+          "side": "Buy",
+          "size": "2600",
+          "avgPrice": "0.7512",
+          "markPrice": "0.7691",
+          "stopLoss": "",
+          "takeProfit": "0.8050",
+          "takeProfitExecution": "MARKET_TAKER",
+          "unrealisedPnl": "46.54",
+          "leverage": "5",
+          "liquidationPrice": "0.6150",
+          "marginMode": "ISOLATED_MARGIN",
+          "allocatedMargin": "390.62",
+          "allocatedMarginSource": "BYBIT_POSITION_IM",
+          "initialMargin": "390.62",
+          "openOrderInitialMargin": null,
+          "marginAsset": "USDT"
+        },
+        {
+          "symbol": "SOLUSDT",
+          "side": "Sell",
+          "size": "9",
+          "avgPrice": "62.35",
+          "markPrice": "60.68",
+          "stopLoss": "",
+          "takeProfit": "57.80",
+          "takeProfitExecution": "MARKET_TAKER",
+          "unrealisedPnl": "15.03",
+          "leverage": "5",
+          "liquidationPrice": "74.10",
+          "marginMode": "ISOLATED_MARGIN",
+          "allocatedMargin": "112.23",
+          "allocatedMarginSource": "BYBIT_POSITION_IM",
+          "initialMargin": "112.23",
+          "openOrderInitialMargin": null,
+          "marginAsset": "USDT"
+        }
+      ]
+    },
+    "open-orders": {
+      "openOrders": [
+        {
+          "orderId": "5c0f3d2a-8e41-4b7a-9d63-2f1e7a90c4b1",
+          "symbol": "XRPUSDT",
+          "side": "Buy",
+          "orderType": "Limit",
+          "price": "0.7400",
+          "triggerPrice": "",
+          "stopOrderType": "",
+          "closePosition": false,
+          "currentPrice": "0.7692",
+          "quantity": "400",
+          "leavesQty": "400",
+          "cumExecQty": "0",
+          "reduceOnly": false,
+          "status": "New",
+          "createdAt": "1796552400000"
+        },
+        {
+          "orderId": "9a7b2e64-1c3d-4f85-b0a2-6d8e4c1f7a39",
+          "symbol": "XRPUSDT",
+          "side": "Sell",
+          "orderType": "Limit",
+          "price": "0.7850",
+          "triggerPrice": "",
+          "stopOrderType": "",
+          "closePosition": false,
+          "currentPrice": "0.7690",
+          "quantity": "400",
+          "leavesQty": "400",
+          "cumExecQty": "0",
+          "reduceOnly": true,
+          "status": "New",
+          "createdAt": "1796552460000"
+        },
+        {
+          "orderId": "e1d4c7b0-3a92-4e6f-8b15-c0a9f2d36e87",
+          "symbol": "SOLUSDT",
+          "side": "Buy",
+          "orderType": "Limit",
+          "price": "59.20",
+          "triggerPrice": "",
+          "stopOrderType": "",
+          "closePosition": false,
+          "currentPrice": "60.69",
+          "quantity": "3",
+          "leavesQty": "3",
+          "cumExecQty": "0",
+          "reduceOnly": true,
+          "status": "New",
+          "createdAt": "1796553100000"
+        }
+      ]
+    },
+    "connection": {
+      "apiKeyMasked": "demo••••••••",
+      "apiSecretMasked": "••••••••••••"
+    }
+  },
+  "BINANCE": {
+    "summary": {
+      "account": {
+        "asset": "USDT",
+        "equity": "5266.27",
+        "walletBalance": "5241.55",
+        "unrealisedPnl": "24.72",
+        "availableUsdt": "4867.60",
+        "availableUsdtBasis": "BINANCE_USDT_AVAILABLE_BALANCE",
+        "availableUsdtMessage": "After position and open order margin. Grid budgets are not deducted separately.",
+        "inWorkUsdt": "373.95",
+        "bnbBalance": "0.85",
+        "bnbAvailableBalance": "0.85"
+      }
+    },
+    "positions": {
+      "positions": [
+        {
+          "symbol": "DOGEUSDT",
+          "side": "Buy",
+          "size": "12000",
+          "avgPrice": "0.04710",
+          "markPrice": "0.04796",
+          "stopLoss": "",
+          "takeProfit": "0.05050",
+          "takeProfitExecution": "MARKET_TAKER",
+          "unrealisedPnl": "10.32",
+          "leverage": "4",
+          "liquidationPrice": "0.03720",
+          "marginMode": "ISOLATED_MARGIN",
+          "allocatedMargin": "141.30",
+          "allocatedMarginSource": "BINANCE_ISOLATED_WALLET",
+          "initialMargin": "141.30",
+          "openOrderInitialMargin": "46.50",
+          "marginAsset": "USDT"
+        },
+        {
+          "symbol": "ADAUSDT",
+          "side": "Buy",
+          "size": "6000",
+          "avgPrice": "0.1241",
+          "markPrice": "0.1265",
+          "stopLoss": "",
+          "takeProfit": "",
+          "takeProfitExecution": "",
+          "unrealisedPnl": "14.40",
+          "leverage": "4",
+          "liquidationPrice": "0.0985",
+          "marginMode": "ISOLATED_MARGIN",
+          "allocatedMargin": "186.15",
+          "allocatedMarginSource": "BINANCE_ISOLATED_WALLET",
+          "initialMargin": "186.15",
+          "openOrderInitialMargin": "0",
+          "marginAsset": "USDT"
+        }
+      ]
+    },
+    "open-orders": {
+      "openOrders": [
+        {
+          "orderId": "8842519037",
+          "symbol": "DOGEUSDT",
+          "side": "Buy",
+          "orderType": "Limit",
+          "price": "0.04650",
+          "triggerPrice": "",
+          "stopOrderType": "",
+          "closePosition": false,
+          "currentPrice": "0.04797",
+          "quantity": "4000",
+          "leavesQty": "4000",
+          "cumExecQty": "0",
+          "reduceOnly": false,
+          "status": "NEW",
+          "createdAt": "1796551800000"
+        },
+        {
+          "orderId": "8842519211",
+          "symbol": "ADAUSDT",
+          "side": "Sell",
+          "orderType": "Limit",
+          "price": "0.1310",
+          "triggerPrice": "",
+          "stopOrderType": "",
+          "closePosition": false,
+          "currentPrice": "0.1264",
+          "quantity": "2000",
+          "leavesQty": "2000",
+          "cumExecQty": "0",
+          "reduceOnly": true,
+          "status": "NEW",
+          "createdAt": "1796552100000"
+        }
+      ]
+    },
+    "connection": {
+      "apiKeyMasked": "demo••••••••",
+      "apiSecretMasked": "••••••••••••"
+    },
+    "binancePreflight": {
+      "exchange": "BINANCE",
+      "symbol": "BTCUSDT",
+      "tradingMode": "DEMO",
+      "api": "OK",
+      "mode": "Single Asset · One-way",
+      "futuresPermission": true,
+      "keyPermissions": "OK",
+      "usdtBalance": "5241.55",
+      "usdtAvailableBalance": "4867.60",
+      "marginMode": "ISOLATED_MARGIN",
+      "fees": {
+        "bnbBalance": "0.85",
+        "feeBurn": true,
+        "baseMakerFee": "0.0002",
+        "baseTakerFee": "0.0005",
+        "discountEligible": true,
+        "effectiveMakerFee": "0.00018",
+        "effectiveTakerFee": "0.00045"
+      },
+      "privateStream": "OK",
+      "warnings": [],
+      "checkedAt": "2026-12-06T12:00:00+00:00"
+    }
+  }
+}

@@ -488,6 +488,21 @@ class DashboardService:
             }) if callable(getattr(self._grids,'partial_closes_for_account',None)) else None,
         )
 
+    def _demo_section(self, user_id: str, connection_id: str, section: str) -> dict[str, Any] | None:
+        """Read-only demo: placeholder account data instead of a private exchange read."""
+        from .demo import account_snapshot
+        exchange_connection = getattr(self._profiles, 'exchange_connection', None)
+        row = exchange_connection(user_id, connection_id) if callable(exchange_connection) else None
+        fixture = account_snapshot(row['exchange'], section) if row else None
+        if fixture is None:
+            return None
+        result = {**fixture, "exchangeAccount": self._exchange_account(row)}
+        if section != "summary":
+            self._annotate(user_id, row, result, include_closed_order_ids=False)
+        if section == "positions":
+            result.pop("openOrders", None)
+        return result
+
     def load_section(
         self, user_id: str, connection_id: str, section: str, *, day_start_ms: int | None = None,
         history_from_ms: int | None = None, history_to_ms: int | None = None,
@@ -504,6 +519,9 @@ class DashboardService:
             result['exchangeAccount']=self._exchange_account(row)
             self._annotate(user_id,row,result,include_closed_order_ids=True)
             return result
+        demo = self._demo_section(user_id, connection_id, section)
+        if demo is not None:
+            return demo
         row, key, secret = self._connection(user_id, connection_id)
         result: dict[str, Any] = {
             "asOf": _as_of(),

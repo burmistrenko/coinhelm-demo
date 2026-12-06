@@ -32,7 +32,8 @@ import {
 
 const number = localizedNumberFormat({ maximumFractionDigits: 8 });
 const money = localizedNumberFormat({ minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const POSITION_COLUMN_WIDTHS = [160, 128, 120, 112, 136, 144, 112, 120, 104, 232, 112, 80, 168];
+// Fits a 1280 px wide window without horizontal scrolling.
+const POSITION_COLUMN_WIDTHS = [120, 100, 75, 95, 85, 95, 75, 100, 85, 120, 85, 60, 105];
 const TABLE_HEADER_HEIGHT = 48;
 const TABLE_ROW_HEIGHT = 44;
 const VISIBLE_TABLE_ROWS = 10;
@@ -55,9 +56,9 @@ function value(raw, suffix = '') {
   return Number.isFinite(parsed) ? `${number.format(parsed)}${suffix}` : '—';
 }
 
-function moneyValue(raw) {
+function moneyNumber(raw) {
   const parsed = Number(raw);
-  return Number.isFinite(parsed) ? `${money.format(parsed)} USDT` : '—';
+  return Number.isFinite(parsed) ? money.format(parsed) : '—';
 }
 
 function OrderPurposeChip({ role }) {
@@ -73,6 +74,11 @@ function signedPnlValue(raw) {
   if (!Number.isFinite(parsed)) return '—';
   const sign = parsed > 0 ? '+' : parsed < 0 ? '−' : '';
   return `${sign}${money.format(Math.abs(parsed))} USDT`;
+}
+
+function signedPnlNumber(raw) {
+  const text = signedPnlValue(raw);
+  return text.endsWith(' USDT') ? text.slice(0, -5) : text;
 }
 
 function feeTotalsText(totals = {}) {
@@ -146,7 +152,6 @@ function DataTable({ title, titleActions = null, summary = null, toolbar = null,
         sx={{
           maxHeight: (columnWidths ? 80 : TABLE_HEADER_HEIGHT) + (columnWidths ? 76 : TABLE_ROW_HEIGHT) * VISIBLE_TABLE_ROWS,
           overflowX: 'auto',
-          scrollbarGutter: columnWidths ? 'stable' : undefined,
           overflowY: 'auto',
         }}
       >
@@ -164,6 +169,8 @@ function DataTable({ title, titleActions = null, summary = null, toolbar = null,
             '& .MuiChip-label': columnWidths ? { px: 0.75 } : {},
             '& tbody tr': { height: columnWidths ? 76 : TABLE_ROW_HEIGHT },
             '& tbody td': { py: 0.75, ...(columnWidths ? { px: 1, fontSize: 13, whiteSpace: 'nowrap' } : {}) },
+            // Compact columns keep the same outer padding as the other tables.
+            ...(columnWidths ? { '& th:first-of-type, & td:first-of-type': { pl: 2 }, '& th:last-of-type, & td:last-of-type': { pr: 2 } } : {}),
           }}
         >{columnWidths ? <colgroup>{columnWidths.map((width, index) => <col key={index} style={{ width: `${width / columnWidths.reduce((sum, value) => sum + value, 0) * 100}%` }} />)}</colgroup> : null}<TableHead><TableRow>{columns.map((column) => <TableCell key={column} sortDirection={column === sortColumn ? sortDirection || false : false}>
           {column === sortColumn ? <TableSortLabel active={Boolean(sortDirection)} direction={sortDirection || 'asc'} onClick={onSort}>{column}</TableSortLabel> : column}
@@ -177,8 +184,9 @@ function DataTable({ title, titleActions = null, summary = null, toolbar = null,
 }
 
 function MetricCard({ label, display, detail = '', loading = false, error = '', displayColor = 'text.primary', hint = '' }) {
-  return <Card sx={{ height: '100%' }}><CardContent>
-    <Typography color="text.secondary" variant="body2" title={hint || undefined}>{label}</Typography>
+  // Cards in a row share one height and the label takes the free space, so values stay on one line however labels wrap.
+  return <Card sx={{ height: '100%' }}><CardContent sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Typography color="text.secondary" variant="body2" title={hint || undefined} sx={{ flexGrow: 1 }}>{label}</Typography>
     {loading ? <Skeleton width="65%" height={38} sx={{ mt: 0.5 }} />
       : error && display === '—' ? <Typography color="warning.main" variant="body2" sx={{ mt: 1 }}>Failed to load</Typography>
         : <><Typography variant="h5" color={displayColor} sx={{ mt: 1 }}>{display}</Typography>
@@ -463,16 +471,16 @@ function DashboardWorkspace({ accountId }) {
     />
     <Grid container spacing={2}>
       {[
-        ['USDT Equity', account ? moneyValue(account.equity) : '—'],
-        ['Wallet balance', account ? moneyValue(account.walletBalance) : '—'],
-        ['Available on exchange', account?.availableUsdt == null ? 'Unconfirmed' : moneyValue(account.availableUsdt)],
-        ['Running', account?.inWorkUsdt == null ? 'Unconfirmed' : moneyValue(account.inWorkUsdt)],
-        ...(exchangeAccount?.exchange === 'BINANCE' ? [['BNB balance', account?.bnbBalance == null ? '—' : `${number.format(Number(account.bnbBalance))} BNB`]] : []),
-        ['Unrealized PnL', account ? moneyValue(account.unrealisedPnl) : '—'],
+        ['Equity, USDT', account ? moneyNumber(account.equity) : '—'],
+        ['Wallet balance, USDT', account ? moneyNumber(account.walletBalance) : '—'],
+        ['Available on exchange, USDT', account?.availableUsdt == null ? 'Unconfirmed' : moneyNumber(account.availableUsdt)],
+        ['Running, USDT', account?.inWorkUsdt == null ? 'Unconfirmed' : moneyNumber(account.inWorkUsdt)],
+        ...(exchangeAccount?.exchange === 'BINANCE' ? [['BNB balance', account?.bnbBalance == null ? '—' : number.format(Number(account.bnbBalance))]] : []),
+        ['Unrealized PnL, USDT', account ? moneyNumber(account.unrealisedPnl) : '—'],
       ].map(([label, display]) => <Grid key={label} size={{ xs: 12, sm: 6, lg: exchangeAccount?.exchange === 'BINANCE' ? 12 / 7 : 2 }}><MetricCard label={label} display={display} displayColor={label === 'BNB balance' && account?.bnbAvailableBalance != null && Number(account.bnbAvailableBalance) <= 0 ? 'warning.main' : 'text.primary'} hint={label === 'BNB balance' ? 'BNB in ​​Binance Futures wallet to pay fees' : ''} loading={sections.summary.loading && !account} error={sections.summary.error} /></Grid>)}
       <Grid size={{ xs: 12, sm: 6, lg: exchangeAccount?.exchange === 'BINANCE' ? 12 / 7 : 2 }}><MetricCard
-        label="NET of trades closed today"
-        display={todayDisplayPnl == null || !closedTradesData ? '—' : signedPnlValue(todayDisplayPnl)}
+        label="NET closed today, USDT"
+        display={todayDisplayPnl == null || !closedTradesData ? '—' : signedPnlNumber(todayDisplayPnl)}
         displayColor={todayClosedTradesPnlColor}
         hint="NET is calculated based on the closing date. Funding and individual write-offs are shown by date of funds movement. On Bybit, part of the funding is already included in the PnL of closed transactions."
         loading={sections.closedTrades.loading && !closedTradesData}
@@ -482,7 +490,7 @@ function DashboardWorkspace({ accountId }) {
     <DataTable
       title={!positionsData ? "Positions · count unconfirmed" : <>Positions <Box component="span" sx={{ fontWeight: 400 }}>({positions.length})</Box></>}
       titleActions={<LiquidationAlarm positions={positions} />}
-      columns={['Coin', 'Initiator', 'Direction', 'Mark price, USDT', 'Deviation of Mark from the position price, %', 'Average position price, USDT', 'Stop Loss', 'Take Profit', 'Size', 'Position margin', 'PnL, USDT', 'Leverage', 'Liquidation']}
+      columns={['Coin', 'Initiator', 'Direction', 'Mark price, USDT', 'Mark vs entry, %', 'Entry price, USDT', 'Stop Loss', 'Take Profit', 'Size', 'Position margin, USDT', 'PnL, USDT', 'Leverage', 'Liquidation, USDT']}
       columnWidths={POSITION_COLUMN_WIDTHS}
       rows={positions}
       loading={sections.positions.loading}
@@ -517,10 +525,10 @@ function DashboardWorkspace({ accountId }) {
         <TableCell>{value(row.size)}</TableCell>
         <TableCell sx={{ whiteSpace: 'nowrap' }}>
           <Stack spacing={0}>
-            <span>{row.marginMode === 'ISOLATED_MARGIN' && Number(row.allocatedMargin) > 0 ? moneyValue(row.allocatedMargin) : row.marginMode === 'REGULAR_MARGIN' ? 'Cross' : '—'}</span>
+            <span>{row.marginMode === 'ISOLATED_MARGIN' && Number(row.allocatedMargin) > 0 ? moneyNumber(row.allocatedMargin) : row.marginMode === 'REGULAR_MARGIN' ? 'Cross' : '—'}</span>
             {row.marginMode === 'ISOLATED_MARGIN' ? <Typography variant="caption" color="text.secondary" title={row.allocatedMarginSource === 'BYBIT_POSITION_IM' ? 'Position Margin Isolated' : 'Allocated · Isolated'}>Isolated</Typography> : null}
             {row.marginMode === 'REGULAR_MARGIN' ? <Typography variant="caption" color="text.secondary">There is no separate wallet</Typography> : null}
-            {Number(row.initialMargin) > 0 ? <Typography variant="caption" color="text.secondary">Requires: {moneyValue(row.initialMargin)}</Typography> : null}
+            {Number(row.initialMargin) > 0 && moneyNumber(row.initialMargin) !== moneyNumber(row.allocatedMargin) ? <Typography variant="caption" color="text.secondary">Requires: {moneyNumber(row.initialMargin)}</Typography> : null}
           </Stack>
         </TableCell>
         <TableCell>{formatPositionPnl(row.unrealisedPnl)}</TableCell>
@@ -529,7 +537,7 @@ function DashboardWorkspace({ accountId }) {
           <Stack spacing={0}>
             <span>{formatOptionalPositionPrice(row.liquidationPrice)}</span>
             <Typography variant="caption" fontWeight={liquidationWarning ? 900 : 400} color={liquidationWarning ? 'error.main' : 'text.secondary'} title="The distance from the Mark Price to the liquidation price specified by the exchange. Red frame for 3% or less.">
-              {formatLiquidationDistance(liquidationDistance)}
+              {formatLiquidationDistance(liquidationDistance).replace(/^Distance to liquidation:? /, '')}
             </Typography>
           </Stack>
         </TableCell>
@@ -622,7 +630,7 @@ function DashboardWorkspace({ accountId }) {
         {(openOrderSymbol !== 'ALL' || openOrderIntent !== 'ALL' || openOrderStatus !== 'ALL') ? <Button variant="text" onClick={() => { setOpenOrderSymbol('ALL'); setOpenOrderIntent('ALL'); setOpenOrderStatus('ALL'); }}>Reset</Button> : null}
         <Typography variant="body2" color="text.secondary">Shown {filteredOpenOrders.length} of {openOrders.length}</Typography>
       </Stack>}
-      columns={['Instrument', 'Initiator', 'Purpose', 'Type', 'Purchase price, USDT', 'order price, USDT', 'Market now, USDT', 'Distance to the order price', 'Quantity', 'Status', 'Created', 'Actions']}
+      columns={['Instrument', 'Initiator', 'Purpose', 'Type', 'Purchase price, USDT', 'Order price, USDT', 'Market now, USDT', 'Distance to the order price', 'Quantity', 'Status', 'Created', 'Actions']}
       rows={filteredOpenOrders}
       render={(row) => {
         const warning = isWarningOpenOrderStatus(row.status);
@@ -663,7 +671,7 @@ function DashboardWorkspace({ accountId }) {
           <TableCell>{formatOpenOrderDistance(targetPrice, row.currentPrice)}</TableCell>
           <TableCell>{value(row.quantity)}</TableCell>
           <TableCell sx={{ color: 'text.primary' }} title={`Exchange: ${row.status || '—'}`}>{openOrderStatusLabel(row.status)}</TableCell>
-          <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatOpenOrderCreatedAt(row.createdAt)}</TableCell>
+          <TableCell>{formatOpenOrderCreatedAt(row.createdAt).split(', ').map((part) => <Typography key={part} variant="body2" sx={{ whiteSpace: 'nowrap' }}>{part}</Typography>)}</TableCell>
           <TableCell sx={{ whiteSpace: 'nowrap' }}>
             {row.management === 'PARTIAL_CLOSE' ? <PartialPositionClose symbol={row.symbol} onDone={() => { loadSection('positions', true); loadSection('openOrders', true); }} />
               : row.management === 'NEUTRAL_GRID' ? <Button size="small" onClick={() => navigate('/grid')}>Open Grid</Button>

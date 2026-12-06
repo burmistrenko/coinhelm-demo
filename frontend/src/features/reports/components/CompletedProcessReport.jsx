@@ -22,7 +22,7 @@ function reportTime(value) {
 }
 
 function reportFees(fees) {
-  return Object.entries(fees || {}).map(([asset, value]) => `${reportMoney(value, 8)} ${asset}`).join(' + ') || '—';
+  return Object.entries(fees || {}).map(([asset, value]) => `${reportMoney(value, asset === 'USDT' ? 2 : 6)} ${asset}`).join(' + ') || '—';
 }
 
 export function CompletedProcessTable({

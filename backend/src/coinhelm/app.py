@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .api import router
 from .config import AppConfig
-from .demo import DemoReadOnlyMiddleware
+from .demo import DemoReadOnlyMiddleware, load_account_snapshot
 from .database import DATABASE_UNAVAILABLE_MESSAGE, Database
 from .security import SecurityService
 
@@ -33,7 +33,7 @@ def create_app(config: AppConfig, *, frontend_dir: str | Path | None = None,
             from .binance_facts import check_binance_account
             try:
                 with application.state.database.connect() as connection:
-                    accounts = connection.execute("SELECT * FROM exchange_connections WHERE exchange='BINANCE' AND verification_status='ok' ORDER BY id").fetchall()
+                    accounts = connection.execute("SELECT * FROM exchange_connections WHERE exchange='BINANCE' AND verification_status='ok' AND api_key_ciphertext IS NOT NULL ORDER BY id").fetchall()
                 for account in accounts:
                     if stop.is_set():
                         break
@@ -75,6 +75,7 @@ def create_app(config: AppConfig, *, frontend_dir: str | Path | None = None,
 
     if config.demo.enabled:
         app.add_middleware(DemoReadOnlyMiddleware)
+        load_account_snapshot(config.demo.account_snapshot_file)
 
     app.include_router(router)
 

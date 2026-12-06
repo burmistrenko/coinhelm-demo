@@ -9,6 +9,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import { api } from '../api/client';
+import { demoState } from '../api/demoMode';
 import { ACCOUNTS_CHANGED_EVENT, useAccount } from '../app/AccountContext';
 import { ACCOUNT_THEMES } from '../app/themePreference';
 import ConfirmationDialog from '../components/ConfirmationDialog';
@@ -311,6 +312,6 @@ export default function ConnectionsPage() {
     <Typography variant="h5" fontWeight={900}>Keys and connections</Typography>
     <Alert severity="info">Keys are encrypted before being written. Only the mask is returned to the interface.</Alert>
     <ExchangeAccountsCard />
-    <OpenAiConnectionCard />
+    {demoState().enabled ? null : <OpenAiConnectionCard />}
   </Stack>;
 }

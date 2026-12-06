@@ -145,6 +145,7 @@ export function gridCloseMethodLabel(method, fallback = '—') {
     GRID_DOWNSIDE_PROTECTION: 'Protection below the BUY grid',
     GRID_UPSIDE_PROTECTION: 'Protection above the SELL grid',
     MANUAL: 'Closed manually', STOP_SYMBOL: 'Stop and close',
+    STOP_ALL: 'Whole Grid session stopped', CLOSE_POSITION: 'Position closed by command',
     LIQUIDATION: 'Liquidation', LIQUIDATED: 'Liquidation',
     EMERGENCY_BROKEN_GRID: 'Emergency close · grid broken',
   }[method] || method || fallback;

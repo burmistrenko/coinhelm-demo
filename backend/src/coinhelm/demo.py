@@ -6,8 +6,10 @@ and the login page offers the guest credentials from the configuration.
 """
 from __future__ import annotations
 
+import copy
 import json
 from dataclasses import dataclass
+from pathlib import Path
 
 READ_ONLY_MESSAGE = "This is a read-only demo. Changes are disabled."
 READ_ONLY_CODE = "DEMO_READ_ONLY"
@@ -22,6 +24,7 @@ class DemoConfig:
     guest_email: str = ""
     guest_password: str = ""
     snapshot_label: str = ""
+    account_snapshot_file: str = "/app/demo/account_snapshot.json"
 
     def public_info(self) -> dict:
         if not self.enabled:
@@ -41,6 +44,7 @@ def load_demo_config(section: dict | None) -> DemoConfig:
         guest_email=str(section.get("guest_email") or "").strip().lower(),
         guest_password=str(section.get("guest_password") or ""),
         snapshot_label=str(section.get("snapshot_label") or "").strip(),
+        account_snapshot_file=str(section.get("account_snapshot_file") or DemoConfig.account_snapshot_file),
     )
     if config.enabled and not (config.guest_email and config.guest_password):
         raise ValueError("[demo] requires guest_email and guest_password when enabled.")
@@ -66,3 +70,43 @@ class DemoReadOnlyMiddleware:
             (b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()),
         ]})
         await send({"type": "http.response.body", "body": body})
+
+
+# Placeholder account data (balances, positions, open orders) used instead of
+# private exchange reads: the demo has no exchange API keys.
+_account_snapshot: dict | None = None
+
+
+def load_account_snapshot(path: str | Path) -> bool:
+    global _account_snapshot
+    file = Path(path)
+    _account_snapshot = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else None
+    return _account_snapshot is not None
+
+
+def clear_account_snapshot() -> None:
+    global _account_snapshot
+    _account_snapshot = None
+
+
+def account_snapshot(exchange: str, section: str) -> dict | None:
+    """A copy of one dashboard section for the exchange, or None when not provided."""
+    if _account_snapshot is None:
+        return None
+    sections = _account_snapshot.get(exchange) or {}
+    if section not in sections:
+        return None
+    result = copy.deepcopy(sections[section])
+    if section == "positions" and "openOrders" not in result:
+        symbols = {position["symbol"] for position in result.get("positions", [])}
+        orders = (sections.get("open-orders") or {}).get("openOrders", [])
+        result["openOrders"] = [copy.deepcopy(order) for order in orders if order["symbol"] in symbols]
+    return {"asOf": _account_snapshot.get("asOf"), **result}
+
+
+def snapshot_value(exchange: str, name: str) -> dict | None:
+    """A copy of a non-dashboard placeholder value (key masks, connection check)."""
+    if _account_snapshot is None:
+        return None
+    value = (_account_snapshot.get(exchange) or {}).get(name)
+    return copy.deepcopy(value) if value is not None else None

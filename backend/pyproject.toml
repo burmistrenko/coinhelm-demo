@@ -28,6 +28,7 @@ coinhelm = "coinhelm.main:main"
 coinhelm-bootstrap-admin = "coinhelm.cli.bootstrap_admin:main"
 coinhelm-migrate = "coinhelm.cli.migrate:main"
 coinhelm-grid-worker = "coinhelm.cli.grid_worker:main"
+coinhelm-demo-seed = "coinhelm.cli.demo_seed:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/coinhelm"]

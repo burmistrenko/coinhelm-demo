@@ -138,7 +138,7 @@ export default function AnalysisReportsPage() {
       </Stack>
       <CompletedCoinCharts ranking={ranking} hasAccounts={selectedAccounts.length > 0} invalidDates={invalidCompletedDateRange}
         loading={accountsLoading || loadingSources.length > 0}
-        incomplete={Boolean(accountsError || loadingSources.length || chartRows.missingNet || historyWarnings.length)} />
+        incomplete={Boolean(accountsError || loadingSources.length || chartRows.missingNet || warnings.length)} />
     </Stack>
     <Accordion expanded={expanded} onChange={(_, open) => { setExpanded(open); if (!open) closeCycleReport(); }} disableGutters elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, '&:before': { display: 'none' } }}>
       <AccordionSummary expandIcon={<ExpandMoreOutlinedIcon />} aria-controls="completed-grids-content" id="completed-grids-heading">
