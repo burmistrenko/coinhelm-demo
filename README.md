@@ -64,7 +64,13 @@ backend/
   src/coinhelm/          API, grid engine, accounting, exchange adapters (exchange/)
   migrations/            PostgreSQL schema migrations
 frontend/
-  src/                   pages, components, display logic
+  src/
+    app/                 account context, theme, session bootstrap, notifications
+    api/                 HTTP client
+    pages/               one component per route
+    components/          shared UI (dialogs, notices, account gate)
+    features/            grid, dashboard, market, reports, positions, liquidation, exchange
+    i18n/                English/Ukrainian catalogs and display helpers
   i18n/                  translation build plugin and catalog check
 deploy/                  container entrypoint and example configuration
 docs/                    architecture and integration notes
@@ -91,6 +97,19 @@ Grid execution stays off until the worker is started explicitly:
 ```bash
 docker compose --profile grid up -d grid-worker
 ```
+
+## Tests
+
+```bash
+make test           # frontend (node:test) and backend (pytest) suites
+```
+
+- `frontend/tests/` — layout rules for the feature-based structure, import integrity,
+  every logic module loads, translation runtime (English source, Ukrainian display),
+  wording contracts that other code depends on, and a repository-wide check that the
+  only Cyrillic text is the Ukrainian catalog.
+- `backend/tests/` — static check that every status message matched later by prefix
+  (`LIKE 'prefix%'`, `startswith`) is still produced verbatim by some code path.
 
 ## Status
 

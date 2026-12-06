@@ -1013,7 +1013,7 @@ class MultiGridService:
                             plan['initialEdgeProjection']=startup_projection(private,plan,instrument)
                         except (BybitError,ValueError,KeyError,TypeError,AttributeError,ArithmeticError) as exc:
                             # The edge-3% message already starts with this prefix: do not double it.
-                            plan['blockers'].append(str(exc) if str(exc).startswith('Before the position opens') else 'Before opening a position: '+str(exc))
+                            plan['blockers'].append(str(exc) if str(exc).startswith('Before opening a position:') else 'Before opening a position: '+str(exc))
                             plan.update(normal=False,status='NOT_NORMAL')
                     buffer = config.margin_buffer_usdt or ZERO
                     if buffer > 0:

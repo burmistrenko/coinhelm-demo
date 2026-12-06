@@ -97,5 +97,5 @@ def startup_edge_projection(side, entry, initial_quantity, first_price, cell_qua
     result=dict(passes=required<=collateral,estimatedInitialCollateralUsdt=str(collateral),
         requiredInitialCollateralUsdt=str(required),edgePct=str(TRIGGER_PCT),basis='NATIVE_TIERS_AND_CONSERVATIVE_GRID_FEE_PROJECTION')
     if not result['passes']:
-        raise ValueError('Before entry: the first opening cell does not provide a 3% distance to liquidation at the selected leverage, step and fees.')
+        raise ValueError('Before opening a position: the first opening cell does not provide a 3% distance to liquidation at the selected leverage, step and fees.')
     return result

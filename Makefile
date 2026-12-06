@@ -1,4 +1,4 @@
-.PHONY: local-init local-up local-down local-logs frontend-build
+.PHONY: local-init local-up local-down local-logs frontend-build test frontend-test backend-test
 
 local-init:
 	./scripts/init-local.sh
@@ -14,3 +14,11 @@ local-logs:
 
 frontend-build:
 	cd frontend && npm run build
+
+test: frontend-test backend-test
+
+frontend-test:
+	cd frontend && npm test
+
+backend-test:
+	cd backend && python -m pytest
