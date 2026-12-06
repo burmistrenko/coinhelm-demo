@@ -4,7 +4,7 @@ import {
   Alert, Box, Button, Card, CardContent, MenuItem, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel,
   TextField, Typography,
 } from '@mui/material';
-import { reportMoney, reportSignedMoney } from '../analysisReports';
+import { reportFees, reportMoney, reportSignedMoney } from '../analysisReports';
 import { completedGridResultStatus, completedCycleFunding } from '../../grid/gridCycleReport';
 import { completedGridStrategyLabel } from '../../grid/gridSellStrategy';
 import { gridCloseMethodLabel } from '../../grid/gridStatus';
@@ -19,10 +19,6 @@ function reportTime(value) {
   if (!value) return '—';
   const date = new Date(/^\d+$/.test(String(value)) ? Number(value) : value);
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-US');
-}
-
-function reportFees(fees) {
-  return Object.entries(fees || {}).map(([asset, value]) => `${reportMoney(value, asset === 'USDT' ? 2 : 6)} ${asset}`).join(' + ') || '—';
 }
 
 export function CompletedProcessTable({

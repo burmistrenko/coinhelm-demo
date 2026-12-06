@@ -30,3 +30,9 @@ export function gridOwnPartialCloseRecoveryAllowed(state, { accountId, tradingMo
   return own.length > 0 && own.every((item) => item.kind === 'PARTIAL_CLOSE'
     && item.symbol === symbol && item.tradingMode === 'DEMO');
 }
+
+// Status is polled fast only while an operation is in flight, slowly otherwise, and not at all in a hidden tab.
+export const GRID_OPERATIONS_POLL_MS = { busy: 2000, idle: 10000 };
+export function gridOperationsPollDelay({ items = [], pending = [] } = {}) {
+  return items.length || pending.length ? GRID_OPERATIONS_POLL_MS.busy : GRID_OPERATIONS_POLL_MS.idle;
+}

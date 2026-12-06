@@ -4,7 +4,7 @@ import { Stack, Typography } from '@mui/material';
 import { gridProtectionConfirmation } from '../gridProtectionConfirmation';
 import { api, createAccountApi } from '../../../api/client';
 import { useAccount } from '../../../app/AccountContext';
-import { gridOperationsBlocked, gridOperationsForAccount, gridOperationNoticeMessage } from '../gridOperations';
+import { gridOperationsBlocked, gridOperationsForAccount, gridOperationNoticeMessage, gridOperationsPollDelay } from '../gridOperations';
 
 const Context = createContext(null);
 export const useGridOperations = () => useContext(Context);
@@ -18,8 +18,7 @@ export default function GridOperationsProvider({ children }) {
   const protectionRef = useRef([]); protectionRef.current = protectionEdits;
   const queue = useRef(Promise.resolve());
   const alive = useRef(true);
-  // Poll fast only while an operation is in flight; otherwise slowly, and not at all in a hidden tab.
-  const busy = useRef(false); busy.current = items.length > 0 || pending.length > 0;
+  const delay = useRef(0); delay.current = gridOperationsPollDelay({ items, pending });
   const refresh = useCallback(() => {
     // Serialize status reads: the read after submit must start after submit,
     // rather than reusing a pre-submit response that could briefly unlock UI.
@@ -39,7 +38,7 @@ export default function GridOperationsProvider({ children }) {
     let timer;
     const poll = async () => {
       if (document.visibilityState !== 'hidden') await refresh();
-      if (alive.current) timer = window.setTimeout(poll, busy.current ? 2000 : 10000);
+      if (alive.current) timer = window.setTimeout(poll, delay.current);
     };
     poll();
     const visible = () => { if (document.visibilityState === 'visible') refresh(); };

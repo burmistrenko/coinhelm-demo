@@ -115,11 +115,17 @@ make test                        # frontend (node:test) and backend (pytest) sui
 
 - `frontend/tests/` — layout rules for the feature-based structure, import integrity,
   every logic module loads, translation runtime (English source, Ukrainian display),
-  wording contracts that other code depends on, and a repository-wide check that the
-  only Cyrillic text is the Ukrainian catalog.
+  wording contracts that other code depends on, a repository-wide check that the
+  only Cyrillic text is the Ukrainian catalog, static checks (ESLint), the read-only
+  demo guard, and display rules checked against the committed demo data (completion
+  reasons, fees, open orders, polling cadence, icons).
 - `backend/tests/` — every backend module imports, the API serves the product areas of
   this edition and nothing else, and every status message matched later by prefix
   (`LIKE 'prefix%'`, `startswith`) is still produced verbatim by some code path.
+  Demo mode: configuration, the write guard, the seed loader, and consistency of the
+  demo data (equity = wallet + unrealised PnL, position PnL from entry, mark and size,
+  margin in use, protective prices on the right side of the market, references between
+  imported rows).
 
 ## Status
 

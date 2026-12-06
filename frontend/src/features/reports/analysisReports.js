@@ -28,17 +28,6 @@ export function reportGridNetSummary(rows, exchange) {
   };
 }
 
-export function reportCloseLabel(method, fallback = '—') {
-  return {
-    TAKE_PROFIT: 'TP', STOP_LOSS: 'SL',
-    KEEP_POSITION_TAKE_PROFIT: 'TP after Keep',
-    KEEP_POSITION_STOP_LOSS: 'SL after Keep',
-    KEEP_POSITION: 'Keep · reconciling', MANUAL: 'Manual',
-    STOP_SYMBOL: 'Stopped',
-    STOP_WHEN_FLAT: 'After the position closes',
-  }[method] || method || fallback;
-}
-
 export function reportGridTime(value) {
   const date = value ? new Date(value) : null;
   if (!date || Number.isNaN(date.getTime())) return { date: '—', time: '' };
@@ -75,3 +64,7 @@ export const reportMoney = (value, digits = 2) => value == null || String(value)
   ? '—' : Number(value).toLocaleString('en-US', { minimumFractionDigits: digits === 2 ? 2 : 0, maximumFractionDigits: digits });
 export const reportSignedMoney = (value) => value == null || String(value).trim() === '' || !Number.isFinite(Number(value))
   ? '—' : `${Number(value) > 0 ? '+' : Number(value) < 0 ? '−' : ''}${reportMoney(Math.abs(Number(value)))}`;
+
+// Fees per asset: cents for USDT, six places for small assets such as BNB.
+export const reportFees = (fees) => Object.entries(fees || {})
+  .map(([asset, value]) => `${reportMoney(value, asset === 'USDT' ? 2 : 6)} ${asset}`).join(' + ') || '—';
