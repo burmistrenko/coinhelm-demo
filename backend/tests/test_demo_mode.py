@@ -40,10 +40,13 @@ def test_enabled_requires_guest_credentials():
 
 
 def test_public_info_exposes_only_guest_sign_in():
+    from coinhelm.demo import clear_account_snapshot
+
+    clear_account_snapshot()
     config = load_demo_config({"enabled": True, "guest_email": " Demo@CoinHelm.app ",
                                "guest_password": "guest-pass", "snapshot_label": "2026-12-06"})
     assert config.public_info() == {"enabled": True, "guestEmail": "demo@coinhelm.app",
-                                    "guestPassword": "guest-pass", "snapshot": "2026-12-06"}
+                                    "guestPassword": "guest-pass", "snapshot": "2026-12-06", "snapshotAt": None}
 
 
 @pytest.mark.parametrize("method,path,allowed", [
@@ -132,3 +135,10 @@ def test_connection_placeholders(snapshot):
     check = snapshot_value("BINANCE", "binancePreflight")
     assert check["api"] == "OK" and check["warnings"] == [] and check["fees"]
     assert snapshot_value("BYBIT", "binancePreflight") is None
+
+
+def test_public_info_reports_when_the_placeholder_data_was_captured(snapshot):
+    from coinhelm.demo import snapshot_time
+
+    info = DemoConfig(enabled=True, guest_email="demo@coinhelm.app", guest_password="x").public_info()
+    assert info["snapshotAt"] == snapshot_time() and snapshot_time().startswith("2026-")

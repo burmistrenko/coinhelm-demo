@@ -6,7 +6,7 @@ import {
 } from '../src/api/demoMode.js';
 import { createAccountApi } from '../src/api/client.js';
 
-const DEMO = { enabled: true, guestEmail: 'demo@coinhelm.app', guestPassword: 'guest-pass', snapshot: '2026-12-06' };
+const DEMO = { enabled: true, guestEmail: 'demo@coinhelm.app', guestPassword: 'guest-pass', snapshot: '2026-12-06', snapshotAt: '2026-12-06T17:56:00+00:00' };
 
 test('demo mode is off unless the server reports it', () => {
   assert.equal(setDemoState(null).enabled, false);

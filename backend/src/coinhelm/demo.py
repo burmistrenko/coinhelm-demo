@@ -34,6 +34,7 @@ class DemoConfig:
             "guestEmail": self.guest_email,
             "guestPassword": self.guest_password,
             "snapshot": self.snapshot_label,
+            "snapshotAt": snapshot_time(),
         }
 
 
@@ -102,6 +103,11 @@ def account_snapshot(exchange: str, section: str) -> dict | None:
         orders = (sections.get("open-orders") or {}).get("openOrders", [])
         result["openOrders"] = [copy.deepcopy(order) for order in orders if order["symbol"] in symbols]
     return {"asOf": _account_snapshot.get("asOf"), **result}
+
+
+def snapshot_time() -> str | None:
+    """When the placeholder account data was read; running Grids are shown as of this moment."""
+    return _account_snapshot.get("asOf") if _account_snapshot else None
 
 
 def snapshot_value(exchange: str, name: str) -> dict | None:

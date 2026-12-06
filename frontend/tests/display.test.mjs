@@ -8,6 +8,8 @@ import { FRONTEND, REPOSITORY } from './helpers.mjs';
 import { gridCloseMethodLabel } from '../src/features/grid/gridStatus.js';
 import { GRID_OPERATIONS_POLL_MS, gridOperationsPollDelay } from '../src/features/grid/gridOperations.js';
 import { reportFees } from '../src/features/reports/analysisReports.js';
+import { gridClockNow, gridWorkingDuration } from '../src/features/grid/gridWorkingTime.js';
+import { setDemoState } from '../src/api/demoMode.js';
 import {
   filterOpenOrders, formatOpenOrderCreatedAt, formatOpenOrderDistance, openOrderTargetPrice, sortOpenOrdersByDistance,
 } from '../src/features/dashboard/dashboardDisplay.js';
@@ -79,4 +81,14 @@ test('every icon referenced by index.html ships in public/', () => {
   const icons = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="\/([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(icons.sort(), ['apple-touch-icon.png', 'favicon.ico', 'favicon.svg']);
   for (const icon of icons) assert.ok(fs.statSync(path.join(FRONTEND, 'public', icon)).size > 0, icon);
+});
+
+test('in the demo the running time of a Grid stops when the data was captured', () => {
+  const started = '2026-12-06T17:38:00Z';
+  setDemoState({ enabled: true, guestEmail: 'demo@coinhelm.app', guestPassword: 'x', snapshotAt: '2026-12-06T17:56:00+00:00' });
+  assert.equal(gridClockNow(), Date.parse('2026-12-06T17:56:00Z'));
+  assert.equal(gridWorkingDuration(started), '18 min');
+  assert.equal(gridWorkingDuration(started, '2026-12-06T19:40:00Z'), '2 h 2 min');
+  setDemoState(null);
+  assert.ok(Math.abs(gridClockNow() - Date.now()) < 1000);
 });

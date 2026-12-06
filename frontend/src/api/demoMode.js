@@ -16,6 +16,7 @@ export function setDemoState(info) {
       guestEmail: String(info.guestEmail || ''),
       guestPassword: String(info.guestPassword || ''),
       snapshot: String(info.snapshot || ''),
+      snapshotAt: String(info.snapshotAt || ''),
     })
     : DISABLED;
   return state;

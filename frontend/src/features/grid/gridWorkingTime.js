@@ -1,4 +1,12 @@
-export function gridWorkingDuration(startedAt, stoppedAt, now = Date.now()) {
+import { demoState } from '../../api/demoMode.js';
+
+// The demo shows Grids as they were when its data was captured, so their running time stops there.
+export function gridClockNow() {
+  const capturedAt = Date.parse(demoState().snapshotAt || '');
+  return demoState().enabled && Number.isFinite(capturedAt) ? capturedAt : Date.now();
+}
+
+export function gridWorkingDuration(startedAt, stoppedAt, now = gridClockNow()) {
   if (!startedAt) return '—';
   const start = Date.parse(startedAt);
   const end = stoppedAt ? Date.parse(stoppedAt) : now;
