@@ -1,0 +1,61 @@
+# Secrets and local configuration
+.env
+.env.*
+*.pem
+*.key
+*.p12
+secrets/
+local-secrets/
+deploy/local/*
+!deploy/local/config.toml.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.python-version
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+*.egg-info/
+
+# Node and frontend builds
+node_modules/
+.npm/
+.vite/
+coverage/
+frontend/dist/
+
+# Runtime state, data and logs
+logs/
+runtime/
+reports/
+outputs/
+*.log
+*.pid
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+
+# Editors, OS and local tooling
+.DS_Store
+.idea/
+.vscode/
+.claude/
+*.swp
+*.swo
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.tmp.*
+*.bak
+*.zip

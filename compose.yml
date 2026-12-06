@@ -1,0 +1,70 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: coinhelm
+      POSTGRES_USER: coinhelm
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    ports:
+      - "55432:5432"
+    volumes:
+      - coinhelm_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coinhelm -d coinhelm"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      COINHELM_REQUEST_BUDGET: /app/request-budget/budget.sqlite3
+      COINHELM_REQUEST_ROLE: app
+    volumes:
+      - coinhelm_request_budget:/app/request-budget
+      - ./deploy/local/config.toml:/app/config/config.toml:ro
+    secrets:
+      - db_password
+      - auth_signing_key
+      - credential_encryption_key
+
+  grid-worker:
+    build: .
+    restart: unless-stopped
+    profiles: ["grid"]
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["coinhelm-grid-worker"]
+    command: ["--config", "/app/config/config.toml"]
+    environment:
+      COINHELM_REQUEST_BUDGET: /app/request-budget/budget.sqlite3
+      COINHELM_REQUEST_ROLE: worker
+    volumes:
+      - coinhelm_request_budget:/app/request-budget
+      - ./deploy/local/config.toml:/app/config/config.toml:ro
+    secrets:
+      - db_password
+      - auth_signing_key
+      - credential_encryption_key
+
+volumes:
+  coinhelm_postgres:
+  coinhelm_request_budget:
+
+secrets:
+  db_password:
+    file: ./local-secrets/db_password.txt
+  auth_signing_key:
+    file: ./local-secrets/auth_signing_key.txt
+  credential_encryption_key:
+    file: ./local-secrets/credential_encryption_key.txt
