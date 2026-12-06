@@ -98,6 +98,14 @@ Grid execution stays off until the worker is started explicitly:
 docker compose --profile grid up -d grid-worker
 ```
 
+## Read-only demo mode
+
+Setting `[demo] enabled = true` in the configuration turns an instance into a public
+showcase: the server refuses every state-changing request except signing in and out
+(HTTP 405, `DEMO_READ_ONLY`), the client does not send such requests at all, the login
+page pre-fills the guest credentials and offers *Continue as guest*, and every page
+shows a read-only banner. With the flag off the application behaves normally.
+
 ## Tests
 
 ```bash

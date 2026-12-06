@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .api import router
 from .config import AppConfig
+from .demo import DemoReadOnlyMiddleware
 from .database import DATABASE_UNAVAILABLE_MESSAGE, Database
 from .security import SecurityService
 
@@ -71,6 +72,9 @@ def create_app(config: AppConfig, *, frontend_dir: str | Path | None = None,
             allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
             allow_headers=["Authorization", "Content-Type"],
         )
+
+    if config.demo.enabled:
+        app.add_middleware(DemoReadOnlyMiddleware)
 
     app.include_router(router)
 

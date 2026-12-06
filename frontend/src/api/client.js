@@ -1,5 +1,6 @@
 import { closedTradePeriodBounds } from '../features/reports/closedTradeFilters.js';
 import { apiErrorMessage } from './errorMessage.js';
+import { demoBlocksRequest, demoReadOnlyError } from './demoMode.js';
 
 const TOKEN_KEY = 'coinhelm-access-token';
 const AUTH_EXPIRED_EVENT = 'coinhelm-auth-expired';
@@ -75,6 +76,7 @@ async function refreshAccessToken(failedToken = '') {
 }
 
 async function request(path, options = {}, retryAuth = true) {
+  if (demoBlocksRequest(path, options.method)) throw demoReadOnlyError();
   const sentToken = token();
   const headers = { Accept: 'application/json', ...(options.headers || {}) };
   if (options.body) headers['Content-Type'] = 'application/json';
@@ -153,6 +155,7 @@ export function createAccountApi(accountId = '') {
   },
   ensureRefreshSession: () => scopedRequest('/api/auth/session', { method: 'POST' }),
   me: () => scopedRequest('/api/auth/me'),
+  getDemo: () => scopedRequest('/api/demo', {}, false),
   changePassword: async (payload) => {
     const result = await scopedRequest('/api/auth/change-password', {
       method: 'POST', body: JSON.stringify(payload),

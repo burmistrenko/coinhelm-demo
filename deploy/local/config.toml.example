@@ -30,3 +30,11 @@ bybit_live_private_ws_url = "wss://stream.bybit.com/v5/private"
 binance_live_base_url = "https://fapi.binance.com"
 binance_demo_base_url = "https://demo-fapi.binance.com"
 binance_wallet_base_url = "https://api.binance.com"
+
+# Public read-only showcase. Every state-changing request is refused except
+# signing in and out; the login page offers the guest credentials below.
+[demo]
+enabled = false
+# guest_email = "demo@coinhelm.app"
+# guest_password = "change-me"
+# snapshot_label = "2026-12-06"

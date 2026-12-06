@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlparse
 
+from .demo import DemoConfig, load_demo_config
+
 
 class ConfigurationError(RuntimeError):
     pass
@@ -101,6 +103,7 @@ class AppConfig:
     http: HttpConfig
     exchange: ExchangeRuntimeConfig
     opportunities: OpportunityDownloadConfig = field(default_factory=OpportunityDownloadConfig)
+    demo: DemoConfig = field(default_factory=DemoConfig)
 
 
 def _required_text(section: dict, key: str) -> str:
@@ -139,6 +142,13 @@ def _secret_file(section: dict, key: str, *, min_bytes: int) -> bytes:
     if len(raw) < min_bytes:
         raise ConfigurationError(f"Secret file for {key} must contain at least {min_bytes} bytes")
     return raw
+
+
+def _demo(section: dict | None) -> DemoConfig:
+    try:
+        return load_demo_config(section)
+    except ValueError as exc:
+        raise ConfigurationError(str(exc)) from exc
 
 
 def load_config(path: str | Path) -> AppConfig:
@@ -196,6 +206,7 @@ def load_config(path: str | Path) -> AppConfig:
             cors_origins=origins,
         ),
         opportunities=OpportunityDownloadConfig(**(raw.get("opportunity_download") or {})),
+        demo=_demo(raw.get("demo")),
         exchange=ExchangeRuntimeConfig(
             request_timeout_seconds=float(exchange.get("request_timeout_seconds")),
             recv_window_ms=int(exchange.get("recv_window_ms")),

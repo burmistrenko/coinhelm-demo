@@ -5363,5 +5363,9 @@
   "m_39511bd42dc9e467": "Pair {{slot0}} is used by a Neutral Grid; choose another pair.",
   "m_1cd3d4b3bc7a32e7": "Stop the Neutral Grid before changing keys or the account mode.",
   "m_2e8317d7c94b0fac": "Warning! Liquidation! Warning! Liquidation!",
-  "m_8027f432a7fb7c27": "Interface language"
+  "m_8027f432a7fb7c27": "Interface language",
+  "m_9ff89f339a8a64a8": "This is a read-only demo. Changes are disabled.",
+  "m_a1a5532f9a850d51": "Demo access: the credentials are pre-filled. The demo is read-only.",
+  "m_1cb01bae2cd817f7": "Continue as guest",
+  "m_626889cbcfcee919": "Read-only demo · data snapshot of {{slot0}}"
 }

@@ -17,6 +17,8 @@ import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import ShowChartOutlinedIcon from '@mui/icons-material/ShowChartOutlined';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { api } from './api/client';
+import { setDemoState } from './api/demoMode';
+import DemoBanner from './app/DemoBanner';
 import { DEFAULT_THEME, userTheme } from './app/themePreference';
 import { AccountGate, AccountProvider, AccountSelector, useAccount } from './app/AccountContext';
 import {
@@ -75,6 +77,7 @@ function Shell({ user, onLogout }) {
       <AccountNavigationTabs nav={nav} value={tabValue} onChange={(_, value) => navigate(value)} compact unavailableReason={gridNavReason} />
       <GridNavigationUnavailableNotice reason={gridNavReason} />
     </AppBar>
+    <DemoBanner />
     <GridOperationsNotice />
     <Container maxWidth="xl" sx={{ py: { xs: 2, md: 4 } }}>
       <LiquidationMonitorErrors />
@@ -108,6 +111,7 @@ function Root() {
   const [booting, setBooting] = useState(true);
   const [bootstrapError, setBootstrapError] = useState('');
   const [bootstrapAttempt, setBootstrapAttempt] = useState(0);
+  const [demo, setDemo] = useState(() => setDemoState(null));
   const theme = useMemo(() => buildTheme(themeName, (i18n.language === 'uk' ? ukUA : enUS)), [themeName, i18n.language]);
   useEffect(() => {
     const expire = () => { setUser(null); setThemeName(DEFAULT_THEME); setBootstrapError(''); setBooting(false); };
@@ -120,6 +124,9 @@ function Root() {
       setBooting(true);
       setBootstrapError('');
       try {
+        // Demo mode is optional: an older server without /api/demo is a normal instance.
+        const info = await api.getDemo().catch(() => null);
+        if (active) setDemo(setDemoState(info));
         if (api.hasToken()) await api.ensureRefreshSession();
         await api.restoreSession();
         const me = await api.me();
@@ -162,7 +169,7 @@ function Root() {
         </Box>
         : view === AUTH_VIEW.APP
           ? <AccountProvider key={user.id} userId={user.id}><GridOperationsProvider><LiquidationAlarmProvider><AccountAppearance user={user} onLogout={logout} /></LiquidationAlarmProvider></GridOperationsProvider></AccountProvider>
-          : <NotificationProvider><LoginPage onLogin={login} /></NotificationProvider>}
+          : <NotificationProvider><LoginPage onLogin={login} demo={demo} /></NotificationProvider>}
   </ThemeProvider>;
 }
 

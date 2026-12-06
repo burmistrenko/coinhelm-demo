@@ -638,6 +638,12 @@ def health(request: Request) -> dict:
     return {"ok": ready, "database": "ok" if ready else "unavailable"}
 
 
+@router.get("/demo")
+def demo_info(request: Request) -> dict:
+    """Public: whether this instance is the read-only demo, and its guest sign-in."""
+    return request.app.state.config.demo.public_info()
+
+
 @router.post("/auth/login")
 def login(payload: LoginRequest, request: Request, response: Response) -> dict:
     email = str(payload.email).strip().lower()

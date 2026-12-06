@@ -4,23 +4,26 @@ import { useState } from 'react';
 import { Alert, Box, Button, Card, CardContent, Stack, TextField, Typography } from '@mui/material';
 import SailingOutlinedIcon from '@mui/icons-material/SailingOutlined';
 
-export default function LoginPage({ onLogin }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+export default function LoginPage({ onLogin, demo = { enabled: false } }) {
+  const [email, setEmail] = useState(demo.enabled ? demo.guestEmail : '');
+  const [password, setPassword] = useState(demo.enabled ? demo.guestPassword : '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const submit = async (event) => {
-    event.preventDefault();
+  const signIn = async (address, secret) => {
     setBusy(true);
     setError('');
     try {
-      await onLogin(email, password);
+      await onLogin(address, secret);
     } catch (requestError) {
       setError(requestError.message || 'Sign-in failed');
     } finally {
       setBusy(false);
     }
+  };
+  const submit = (event) => {
+    event.preventDefault();
+    void signIn(email, password);
   };
 
   return (
@@ -35,6 +38,9 @@ export default function LoginPage({ onLogin }) {
           <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>
             Your keys. Your trades. Your helm.
           </Typography>
+          {demo.enabled ? <Alert severity="info" sx={{ mb: 2 }}>
+            Demo access: the credentials are pre-filled. The demo is read-only.
+          </Alert> : null}
           <Box component="form" onSubmit={submit}>
             <Stack spacing={2}>
               <TextField label="Email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required />
@@ -43,6 +49,8 @@ export default function LoginPage({ onLogin }) {
               <Button type="submit" variant="contained" size="large" disabled={busy}>
                 {busy ? 'Signing in…' : 'Sign in'}
               </Button>
+              {demo.enabled ? <Button variant="outlined" size="large" disabled={busy}
+                onClick={() => void signIn(demo.guestEmail, demo.guestPassword)}>Continue as guest</Button> : null}
             </Stack>
           </Box>
         </CardContent>
