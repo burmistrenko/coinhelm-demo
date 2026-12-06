@@ -32,10 +32,10 @@ coverage/
 frontend/dist/
 
 # Runtime state, data and logs
-logs/
-runtime/
-reports/
-outputs/
+/logs/
+/runtime/
+/reports/
+/outputs/
 *.log
 *.pid
 *.sqlite
