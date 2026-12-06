@@ -102,7 +102,6 @@ function InitiatorChip({ initiator }) {
     GRID: { label: 'Grid', color: 'success' },
     NEUTRAL: { label: 'Neutral Grid', color: 'info' },
     SHORT: { label: 'SHORT Grid', color: 'info' },
-    CALCULATOR: { label: 'Calculator', color: 'warning' },
     EXTERNAL: { label: 'External', color: 'default' },
     UNKNOWN: { label: 'Not defined', color: 'default' },
   }[initiator] || { label: 'Not defined', color: 'default' };
@@ -644,17 +643,13 @@ function DashboardWorkspace({ accountId }) {
             },
           } : undefined}
         >
-          <TableCell><Button
+          <TableCell>{['GRID_PROTECTION', 'GRID_ORDER', 'NEUTRAL_GRID'].includes(row.management) ? <Button
             size="small"
             variant="text"
             aria-label={`Manage ${row.symbol}`}
             sx={{ minWidth: 0, p: 0, fontWeight: 'inherit', textTransform: 'none' }}
-            onClick={() => navigate(
-              ['GRID_PROTECTION', 'GRID_ORDER', 'NEUTRAL_GRID'].includes(row.management)
-                ? '/grid'
-                : `/calculator?${new URLSearchParams({ symbol: row.symbol })}`,
-            )}
-          >{row.symbol}</Button></TableCell>
+            onClick={() => navigate('/grid')}
+          >{row.symbol}</Button> : row.symbol}</TableCell>
           <TableCell>{rescuePair
             ? <LifebuoyOpenOrderLabel pair={rescuePair} side={row.side} />
             : <InitiatorChip initiator={row.initiator} />}</TableCell>
@@ -672,7 +667,7 @@ function DashboardWorkspace({ accountId }) {
           <TableCell sx={{ whiteSpace: 'nowrap' }}>
             {row.management === 'PARTIAL_CLOSE' ? <PartialPositionClose symbol={row.symbol} onDone={() => { loadSection('positions', true); loadSection('openOrders', true); }} />
               : row.management === 'NEUTRAL_GRID' ? <Button size="small" onClick={() => navigate('/grid')}>Open Grid</Button>
-              : ['GRID_PROTECTION', 'CALCULATOR_PROTECTION'].includes(row.management) ? <Button size="small" onClick={() => navigate(row.management === 'GRID_PROTECTION' ? '/grid' : `/calculator?${new URLSearchParams({ symbol: row.symbol })}`)}>Manage protection</Button> :
+              : row.management === 'GRID_PROTECTION' ? <Button size="small" onClick={() => navigate('/grid')}>Manage protection</Button> :
               <Button size="small" color="warning" disabled={Boolean(orderBusy) || (row.management === 'GRID_ORDER' && gridOperations.blocked(accountId))} onClick={() => setCancelCandidate({ ...row, accountId })}>
                 {orderBusy === row.orderId ? 'Canceling…' : row.management === 'GRID_ORDER' ? 'Remove Grid' : 'Cancel'}
               </Button>}

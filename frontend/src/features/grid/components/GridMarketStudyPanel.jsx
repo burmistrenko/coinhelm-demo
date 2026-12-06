@@ -45,7 +45,7 @@ function StudyResult({ result }) {
     </CardContent></Card> : <Alert severity="warning">{result.blockers.join(' ')}</Alert>}
     <Typography variant="caption" color="text.secondary">Maker {number(Number(result.fees.makerFeeRate) * 100, 4)}% · Taker {number(Number(result.fees.takerFeeRate) * 100, 4)}% · {result.fees.source}. Calculated {date(result.calculatedAt)}.</Typography>
     <Alert severity="info">{result.warnings.join(' ')}</Alert>
-    <Typography variant="body2" color="text.secondary">This calculates the range and trading economics; it is not a profit forecast. Market drawdown differs from the drawdown of a leveraged position. Before starting, run a fresh Calculator check and review your TP/SL.</Typography>
+    <Typography variant="body2" color="text.secondary">This calculates the range and trading economics; it is not a profit forecast. Market drawdown differs from the drawdown of a leveraged position. Before starting, run a fresh calculation and review your TP/SL.</Typography>
   </Stack>;
 }
 

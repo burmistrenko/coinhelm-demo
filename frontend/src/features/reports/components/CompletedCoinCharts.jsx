@@ -62,7 +62,7 @@ export default function CompletedCoinCharts({ ranking, loading, incomplete, hasA
     : !hasAccounts ? 'Select accounts.' : incomplete ? 'There are no confirmed results yet.' : '';
   return <Stack spacing={1}>
     <Typography variant="body2" color="text.secondary">
-      NET by coin for selected accounts and period. All Grid types and Calculator trades are included. On the right, the lower the NET, the larger the sector.
+      NET by coin for selected accounts and period. All Grid types are included. On the right, the lower the NET, the larger the sector.
     </Typography>
     {incomplete && hasAccounts && !invalidDates ? <Typography variant="caption" color="warning.main">
       Ranking based on confirmed data. Some history has not yet been loaded or reconciled.

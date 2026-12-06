@@ -52,7 +52,7 @@ function ExchangeAccountEditor({ account, onSaved, onCancel, onBusyChange }) {
     persist();
   };
   return <Card variant="outlined"><CardContent>
-    <Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>{form.exchange === 'BINANCE' ? 'Binance USDT-M Futures: Requires HMAC System API Key (API Key + Secret Key). CoinHelm will check access to the Futures account. Grid and Calculator require One-way Mode and Single-Asset USDT.' : 'When saving, CoinHelm will check the Unified account, access to the USDT wallet and ContractTrade: Order + Position rights.'}</Typography>
+    <Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>{form.exchange === 'BINANCE' ? 'Binance USDT-M Futures: Requires HMAC System API Key (API Key + Secret Key). CoinHelm will check access to the Futures account. Grid requires One-way Mode and Single-Asset USDT.' : 'When saving, CoinHelm will check the Unified account, access to the USDT wallet and ContractTrade: Order + Position rights.'}</Typography>
     {form.tradingMode === 'LIVE' ? <Alert severity="warning" sx={{ mt: 1.5 }}>{form.exchange === 'BINANCE' ? "For Binance Live, enable Enable Reading and Enable Futures, and disable withdrawals. If the key is IP-restricted, allow the CoinHelm server's external IP. Saving the key does not enable trading." : 'For LIVE you need a separate Read-Write key without Withdraw permission. Saving the key does not in itself enable LIVE trading.'}</Alert> : null}
     {form.exchange === 'BINANCE' && form.tradingMode === 'DEMO' ? <Alert severity="info" sx={{ mt: 1.5 }}>Demo uses Binance Demo Trading virtual funds. Create a separate HMAC system key in the demo account; Live keys are not suitable here. <a href="https://demo.binance.com/en/my/settings/api-management" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>Open demo key creation</a></Alert> : null}
     <FloatingNotice notice={notice} onClose={() => setNotice(null)} />
@@ -226,7 +226,7 @@ function ExchangeAccountsCard() {
               />}
               label={account.liveTradingEnabled ? 'LIVE allowed' : 'LIVE is prohibited'}
             /> : null}
-            {account.exchange === 'BINANCE' ? <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>USDT-M Futures: Dashboard, Market, Grid and Calculator. The margin mode is determined by each pair's settings in Binance.</Typography> : null}
+            {account.exchange === 'BINANCE' ? <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>USDT-M Futures: Dashboard, Market and Grid. The margin mode is determined by each pair's settings in Binance.</Typography> : null}
             <Stack direction="row" spacing={1} sx={{ mt: 1.5 }} alignItems="center" flexWrap="wrap">
               <Button size="small" variant={activeAccountId === account.id ? "contained" : "outlined"} onClick={() => selectAccount(account.id)}>{activeAccountId === account.id ? "Selected" : "Switch"}</Button>
               <Button size="small" startIcon={<EditOutlinedIcon />} onClick={() => { setEditing(account); setAdding(false); }}>Change</Button>
@@ -234,7 +234,7 @@ function ExchangeAccountsCard() {
             </Stack>
           </CardContent></Card></Grid>;
         })}
-        {!accounts.length ? <Grid size={{ xs: 12 }}><Alert severity="info">Add your first account. After verification, it will become available on the Grid, Calculator and Dashboard tabs.</Alert></Grid> : null}
+        {!accounts.length ? <Grid size={{ xs: 12 }}><Alert severity="info">Add your first account. After verification, it will become available on the Grid and Dashboard tabs.</Alert></Grid> : null}
       </Grid>
     </CardContent></Card>
     <ConfirmationDialog

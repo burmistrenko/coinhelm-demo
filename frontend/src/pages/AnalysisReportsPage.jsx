@@ -13,18 +13,13 @@ import MarketAnalysisPanel from '../features/market/components/MarketAnalysisPan
 import PriceChangesPanel from '../features/reports/components/PriceChangesPanel';
 import GridOpportunitiesPanel from '../features/grid/components/GridOpportunitiesPanel';
 import { canUseTradingModules } from '../features/exchange/exchangeCapabilities';
-import { CompletedProcessPicker, CompletedProcessTable } from '../features/reports/components/CompletedProcessReport';
+import { CompletedProcessTable } from '../features/reports/components/CompletedProcessReport';
 import CompletedCoinCharts from '../features/reports/components/CompletedCoinCharts';
-import { CALCULATOR, GRID, completedProcessNet, completedProcessRows, rankCompletedCoins } from '../features/reports/completedProcessReport';
+import { completedProcessNet, completedProcessRows, rankCompletedCoins } from '../features/reports/completedProcessReport';
 import { normalizeSymbol } from '../features/market/marketComparison';
 import { mergeAccountGridHistory, reportSignedMoney, selectReportAccounts, sortReportGrids } from '../features/reports/analysisReports';
 
-const historyLoaders = {
-  [GRID]: (api, id) => api.getMultiGridHistory(id),
-  [CALCULATOR]: (api, id) => api.getCalculatorHistory(id),
-};
-const allProcesses = [GRID, CALCULATOR];
-const historyKey = (account, process) => `${account.id}:${process}`;
+const historyKey = (account) => account.id;
 const accountLabel = (account) => `${account.title} · ${account.exchange} · ${account.tradingMode === 'LIVE' ? 'Live' : 'Demo'}`;
 
 export default function AnalysisReportsPage() {
@@ -34,13 +29,9 @@ export default function AnalysisReportsPage() {
   const [expanded, setExpanded] = useState(false);
   const [selectedIds, setSelectedIds] = useState(undefined);
   const selectedAccounts = useMemo(() => selectReportAccounts(eligibleAccounts, selectedIds), [eligibleAccounts, selectedIds]);
-  const [processes, setProcesses] = useState([GRID]);
-  const showGrid = processes.includes(GRID);
-  const lifebuoyHistory = useLifebuoyHistory(selectedAccounts.map((account) => account.id), expanded && showGrid);
+  const lifebuoyHistory = useLifebuoyHistory(selectedAccounts.map((account) => account.id), expanded);
   const [history, setHistory] = useState({});
-  const sources = useMemo(() => selectedAccounts.flatMap((account) => allProcesses.map((process) => ({
-    account, process, key: historyKey(account, process),
-  }))), [selectedAccounts]);
+  const sources = useMemo(() => selectedAccounts.map((account) => ({ account, key: historyKey(account) })), [selectedAccounts]);
   const [refresh, setRefresh] = useState(0);
   const [tableSort, setTableSort] = useState({ field: null, direction: 'desc' });
   const [completedPeriod, setCompletedPeriod] = useState('ALL');
@@ -57,10 +48,10 @@ export default function AnalysisReportsPage() {
     let active = true;
     const inFlight = new Set();
     const loadHistories = () => {
-      for (const { account, process, key } of sources) {
+      for (const { account, key } of sources) {
         if (inFlight.has(key)) continue;
         inFlight.add(key);
-        historyLoaders[process](createAccountApi(account.id), account.id).then((response) => {
+        createAccountApi(account.id).getMultiGridHistory(account.id).then((response) => {
           if (active) setHistory((previous) => ({ ...previous, [key]: response }));
         }).catch((error) => {
           if (active) setHistory((previous) => ({ ...previous, [key]: { error: error.message } }));
@@ -100,17 +91,15 @@ export default function AnalysisReportsPage() {
   };
   const filters = { period: completedPeriod, symbols: selectedSymbols, dateFrom: completedDateFrom, dateTo: completedDateTo };
   const gridRows = mergeAccountGridHistory(selectedAccounts, Object.fromEntries(selectedAccounts.map((account) => [
-    account.id, history[historyKey(account, GRID)]?.items || [],
+    account.id, history[historyKey(account)]?.items || [],
   ])));
-  const calculatorRows = selectedAccounts.flatMap((account) => (history[historyKey(account, CALCULATOR)]?.items || [])
-    .map((row) => ({ ...row, reportAccount: account })));
-  const report = completedProcessRows(gridRows, calculatorRows, processes, undefined, filters);
+  const report = completedProcessRows(gridRows, undefined, filters);
   const completedSymbols = [...new Set([
-    ...report.symbols, ...(showGrid ? lifebuoyHistory.rows.map((row) => normalizeSymbol(row.symbol)) : []),
+    ...report.symbols, ...lifebuoyHistory.rows.map((row) => normalizeSymbol(row.symbol)),
     ...selectedSymbols,
   ].filter(Boolean))].sort();
   const invalidCompletedDateRange = completedPeriod === 'CUSTOM' && completedDateFrom && completedDateTo && completedDateFrom > completedDateTo;
-  const chartRows = completedProcessRows(gridRows, calculatorRows, allProcesses, undefined, { ...filters, symbols: [] });
+  const chartRows = completedProcessRows(gridRows, undefined, { ...filters, symbols: [] });
   const ranking = rankCompletedCoins(invalidCompletedDateRange ? [] : chartRows.shown);
   const filteredCompleted = invalidCompletedDateRange ? [] : report.shown;
   const sortedCompleted = sortReportGrids(filteredCompleted, tableSort, (row) => row.net);
@@ -120,14 +109,13 @@ export default function AnalysisReportsPage() {
   }));
   const netSummary = invalidCompletedDateRange ? completedProcessNet([]) : report;
   const loadingSources = sources.filter(({ key }) => !history[key] || history[key].historyStatus === 'LOADING');
-  const loadingCount = loadingSources.filter(({ process }) => processes.includes(process)).length;
-  const historyWarnings = sources.flatMap(({ account, process, key }) => {
+  const loadingCount = loadingSources.length;
+  const warnings = sources.flatMap(({ account, key }) => {
     const result = history[key];
     const message = result?.error || result?.historyWarning
       || (result?.historyStatus === 'UNAVAILABLE' ? 'Exchange history is temporarily unavailable.' : '');
-    return message ? [{ key, account, process, message }] : [];
+    return message ? [{ key, account, message }] : [];
   });
-  const warnings = historyWarnings.filter(({ process }) => processes.includes(process));
   const incomplete = Boolean(accountsError || accountsLoading || loadingCount || netSummary.missingNet || warnings.length);
 
   return <Stack spacing={3} sx={{ '& .MuiAccordionSummary-root .MuiTypography-root': { fontSize: '1rem', lineHeight: 1.5 } }}>
@@ -154,7 +142,7 @@ export default function AnalysisReportsPage() {
     </Stack>
     <Accordion expanded={expanded} onChange={(_, open) => { setExpanded(open); if (!open) closeCycleReport(); }} disableGutters elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, '&:before': { display: 'none' } }}>
       <AccordionSummary expandIcon={<ExpandMoreOutlinedIcon />} aria-controls="completed-grids-content" id="completed-grids-heading">
-        <Typography variant="h6" fontWeight={900}>Completed-process report</Typography>
+        <Typography variant="h6" fontWeight={900}>Completed Grids</Typography>
       </AccordionSummary>
       {expanded ? <AccordionDetails id="completed-grids-content">
       <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
@@ -170,16 +158,15 @@ export default function AnalysisReportsPage() {
             label={`${accountLabel(account)} · ${reportSignedMoney(net)}${net == null ? '' : ' USDT'}${missingNet ? ` · NET confirmed for ${tradeCount - missingNet} of ${tradeCount}` : ''}`} />;
         })}
       </Stack> : null}
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>General NET summarizes the selected processes and accounts. For Bybit, the exchange NET is used, for Binance - NET with the current BNB rate. A dash means there is no confirmed amount.</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>General NET summarizes the selected accounts. For Bybit, the exchange NET is used, for Binance - NET with the current BNB rate. A dash means there is no confirmed amount.</Typography>
       {accountsLoading ? <Typography sx={{ mt: 2 }}>Loading accounts…</Typography> : !eligibleAccounts.length ? <Alert severity="info" sx={{ mt: 2 }}>Add and verify your Bybit or Binance account in the “Keys and Connections” section.</Alert> : null}
-      {warnings.map(({ key, account, process, message }) => <Alert key={key} severity="warning" sx={{ mt: 1.5 }}>
-        {accountLabel(account)} · {process}. {message}
+      {warnings.map(({ key, account, message }) => <Alert key={key} severity="warning" sx={{ mt: 1.5 }}>
+        {accountLabel(account)} · {message}
       </Alert>)}
       {loadingCount ? <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 2 }}><CircularProgress size={18} /><Typography variant="body2">Loading history. The results are still incomplete.</Typography></Stack> : null}
       {!accountsLoading && eligibleAccounts.length > 0 && !selectedAccounts.length ? <Alert severity="info" sx={{ mt: 2 }}>Select at least one account.</Alert> : null}
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} justifyContent="space-between" alignItems={{ xs: 'stretch', md: 'flex-end' }} sx={{ mt: 2, mb: 1.5 }}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} useFlexGap flexWrap="wrap" alignItems={{ xs: 'stretch', sm: 'center' }}>
-          <CompletedProcessPicker processes={processes} onChange={setProcesses} />
           <Autocomplete multiple disableCloseOnSelect size="small"
             options={completedSymbols} value={selectedSymbols}
             onChange={(_, value) => setSelectedSymbols(value)}
@@ -196,11 +183,11 @@ export default function AnalysisReportsPage() {
       </Stack>
       {invalidCompletedDateRange ? <Alert severity="warning" sx={{ mb: 1.5 }}>The From date cannot be later than the To date.</Alert> : null}
       {netSummary.missingNet ? <Alert severity="warning" sx={{ mb: 1.5 }}>
-        For {netSummary.missingNet} of {netSummary.tradeCount} completed trades and cycles, NET is not yet confirmed. The total uses confirmed data.
+        For {netSummary.missingNet} of {netSummary.tradeCount} completed cycles, NET is not yet confirmed. The total uses confirmed data.
       </Alert> : null}
       <CompletedProcessTable report={report} rows={sortedCompleted} loading={Boolean(loadingCount)}
-        hasProcesses={Boolean(processes.length)} onOpenGrid={openCycleReport} showAccount sort={tableSort} onSort={changeTableSort} />
-      {showGrid ? <LifebuoyReports history={lifebuoyHistory} filters={filters} /> : null}
+        onOpenGrid={openCycleReport} showAccount sort={tableSort} onSort={changeTableSort} />
+      <LifebuoyReports history={lifebuoyHistory} filters={filters} />
       </AccordionDetails> : null}
     </Accordion>
     <MarketAnalysisPanel />

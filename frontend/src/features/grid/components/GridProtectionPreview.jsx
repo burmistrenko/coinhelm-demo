@@ -1,4 +1,4 @@
-import { protectionPrice } from '../../calculator/calculatorProtectionPercent';
+import { protectionPrice } from '../protectionPercent';
 import { unchangedNativeTpPrice, separateNativeTpEditor } from '../gridProtectionDraft';
 import { EventNotice } from '../../../components/FloatingNotice';
 import { useEffect, useState } from 'react';

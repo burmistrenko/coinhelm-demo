@@ -530,7 +530,7 @@ class BinanceFuturesClient(BinanceMarketClient):
     def account_info(self) -> dict[str, Any]:
         config = self._get('/fapi/v1/accountConfig')
         if config.get('dualSidePosition') is not False or config.get('multiAssetsMargin') is not False:
-            raise BinanceFuturesError('Grid and Calculator on Binance require One-way Mode and Single-Asset USDT. Change the mode in Binance; CoinHelm does not switch it.')
+            raise BinanceFuturesError('Grid on Binance requires One-way Mode and Single-Asset USDT. Change the mode in Binance; CoinHelm does not switch it.')
         if config.get('canTrade') is not True:
             raise BinanceFuturesError('Binance did not confirm Futures trading access.')
         return {**config, 'marginMode': 'PER_SYMBOL', 'exchange': 'BINANCE'}

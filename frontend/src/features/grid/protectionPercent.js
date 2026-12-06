@@ -16,7 +16,7 @@ export function protectionPrice(position, field, percent) {
   const numerator = a * (100n * pd + sign * p) * td;
   const denominator = ad * 100n * pd * t;
   if (numerator <= 0n) throw new Error('The percentage gives a non-positive price.');
-  // Match Calculator protection_prices: ceil for LONG, floor for SHORT.
+  // Match the backend protection_prices: ceil for LONG, floor for SHORT.
   const ticks = position.direction === 'LONG' ? (numerator + denominator - 1n) / denominator : numerator / denominator;
   const units = ticks * t;
   if (units <= 0n) throw new Error('The level price is below the exchange tick size.');

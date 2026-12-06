@@ -766,7 +766,7 @@ class MultiGridService:
             row=self._grids.active_symbol(user_id,symbol,str(connection['id']))
             if (run['status']!='RUNNING' or not row
                     or (generation is not None and str(row['cycle_generation'])!=str(generation))):
-                raise ValueError('The cycle has changed. Update the grid and calculator.')
+                raise ValueError('The cycle has changed. Update the grid and recalculate.')
             def assert_live():
                 account=self._profiles.exchange_connection(user_id,str(connection['id']))
                 if not account or (account['trading_mode']=='LIVE' and not account.get('live_trading_enabled')):

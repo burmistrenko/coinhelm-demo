@@ -227,27 +227,7 @@ export function createAccountApi(accountId = '') {
   runMarketVolatilityAnalysis: (period, settings = {}) => scopedRequest('/api/market/analysis/volatility', {
     method: 'POST', body: JSON.stringify({ period, ...settings }),
   }),
-  getCalculatorActiveOrders: () => scopedRequest('/api/calculator/active-orders'),
-  getCalculatorHistory: (accountId) => scopedRequest(`/api/calculator/history?${new URLSearchParams({ accountId })}`),
-  getCalculatorSnapshot: (symbol) => scopedRequest(`/api/calculator/snapshot?${new URLSearchParams({ symbol })}`),
   getExchangeFees: (symbol) => scopedRequest(`/api/exchange-fees?${new URLSearchParams({ symbol })}`),
-  getCalculatorContext: (symbol) => scopedRequest(`/api/calculator/context?${new URLSearchParams({ symbol })}`),
-  calculateTrade: (payload) => scopedRequest('/api/calculator/quote', {
-    method: 'POST', body: JSON.stringify(payload),
-  }),
-  placeCalculatedTrade: (requestId, inputs) => scopedRequest('/api/calculator/orders', {
-    method: 'POST', body: JSON.stringify({ requestId, inputs }),
-  }),
-  getCalculatorCloseQuote: (symbol) => scopedRequest(`/api/calculator/positions/${encodeURIComponent(symbol)}/close-quote`),
-  getCalculatorMargin: (orderId) => scopedRequest(`/api/calculator/positions/${encodeURIComponent(orderId)}/margin`),
-  addCalculatorMargin: (payload) => scopedRequest('/api/calculator/positions/margin', { method: 'POST', body: JSON.stringify(payload) }),
-  updateCalculatorProtection: (payload) => scopedRequest('/api/calculator/positions/protection', {
-    method: 'POST', body: JSON.stringify(payload),
-  }),
-  closeCalculatorPosition: (orderId) => scopedRequest('/api/calculator/positions/close', {
-    method: 'POST', body: JSON.stringify({ orderId }),
-  }),
-  getCalculatorCommand: (commandId) => scopedRequest(`/api/calculator/commands/${commandId}`),
   getMultiGrid: (accountId) => scopedRequest(`/api/grid/multi?${new URLSearchParams({ accountId })}`),
   getMultiGridState: (includeMarginAdditions = true) => scopedRequest(includeMarginAdditions ? '/api/grid/multi/state' : '/api/grid/multi/state?includeMarginAdditions=false'),
   calculateGridMarketStudy: (payload) => scopedRequest('/api/grid/multi/market-studies/calculate', { method: 'POST', body: JSON.stringify(payload) }),
@@ -388,13 +368,6 @@ export function createAccountApi(accountId = '') {
   getOpenAiConnection: () => scopedRequest('/api/profile/connections/openai'),
   saveOpenAiConnection: (payload) => scopedRequest('/api/profile/connections/openai', {
     method: 'PUT', body: JSON.stringify(payload),
-  }),
-  getUsers: ({ search = '', page = 1, pageSize = 25 } = {}) => {
-    const query = new URLSearchParams({ search, page: String(page), pageSize: String(pageSize) });
-    return scopedRequest(`/api/admin/users?${query}`);
-  },
-  createUser: (payload) => scopedRequest('/api/admin/users', {
-    method: 'POST', body: JSON.stringify(payload),
   }),
 };
 

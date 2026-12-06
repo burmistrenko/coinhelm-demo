@@ -10,7 +10,7 @@ export function extraBuyCashRows(quote, legacyLabel) {
   }
   return [
     ['Free on the exchange, USDT', cash.nativeAvailableUsdt],
-    ['Reserved for other grids and the Calculator, USDT', cash.reservedUsdt],
+    ['Reserved for other grids, USDT', cash.reservedUsdt],
     ['Available after reserves', quote.availableUsdt],
   ];
 }

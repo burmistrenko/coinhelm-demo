@@ -23,10 +23,15 @@ test('components/ contains only shared, feature-independent UI', () => {
   assert.deepEqual(files, SHARED_COMPONENTS);
 });
 
-test('pages/ contains only route components', () => {
-  for (const file of fs.readdirSync(path.join(SRC, 'pages'))) {
-    assert.match(file, /^[A-Z]\w*Page\.jsx$/, `Unexpected file in pages/: ${file}`);
-  }
+test('pages/ holds exactly the product areas of this edition', () => {
+  const pages = fs.readdirSync(path.join(SRC, 'pages')).sort();
+  assert.deepEqual(pages, ['AnalysisReportsPage.jsx', 'ConnectionsPage.jsx', 'DashboardPage.jsx', 'GridPage.jsx',
+    'LoginPage.jsx', 'MarketPage.jsx', 'ProfilePage.jsx']);
+});
+
+test('the app shell routes no removed product areas', () => {
+  const app = fs.readFileSync(path.join(SRC, 'App.jsx'), 'utf8');
+  assert.doesNotMatch(app, /calculator|\/admin/i);
 });
 
 test('every relative import resolves to an existing file', () => {

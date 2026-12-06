@@ -8,8 +8,6 @@ import {
 import AccountNavigationTabs, { GridNavigationUnavailableNotice, gridNavigationUnavailableReason } from './components/AccountNavigationTabs';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
-import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
-import CalculateOutlinedIcon from '@mui/icons-material/CalculateOutlined';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import GridViewOutlinedIcon from '@mui/icons-material/GridViewOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
@@ -24,9 +22,7 @@ import { AccountGate, AccountProvider, AccountSelector, useAccount } from './app
 import {
   AUTH_VIEW, authViewState, bootstrapErrorMessage, isDefinitiveAuthFailure,
 } from './app/authBootstrap';
-import AdminPage from './pages/AdminPage';
 import AnalysisReportsPage from './pages/AnalysisReportsPage';
-import CalculatorPage from './pages/CalculatorPage';
 import ConnectionsPage from './pages/ConnectionsPage';
 import DashboardPage from './pages/DashboardPage';
 import GridPage from './pages/GridPage';
@@ -43,7 +39,6 @@ const nav = [
   ['/', 'Dashboard', <DashboardOutlinedIcon key="dashboard" fontSize="small" />],
   ['/market', 'Market', <ShowChartOutlinedIcon key="market" fontSize="small" />],
   ['/grid', 'Grid', <GridViewOutlinedIcon key="grid" fontSize="small" />],
-  ['/calculator', 'Calculator', <CalculateOutlinedIcon key="calculator" fontSize="small" />],
   ['/analysis-and-reports', 'Analysis and reports', <AssessmentOutlinedIcon key="analysis-and-reports" fontSize="small" />],
 ];
 
@@ -74,7 +69,6 @@ function Shell({ user, onLogout }) {
           <MenuItem disabled>{user.email}</MenuItem><Divider />
           <MenuItem onClick={() => go('/profile')}><ManageAccountsOutlinedIcon fontSize="small" sx={{ mr: 1 }} />Profile and password</MenuItem>
           <MenuItem onClick={() => go('/connections')}><SettingsOutlinedIcon fontSize="small" sx={{ mr: 1 }} />Keys and connections</MenuItem>
-          {user.role === 'admin' ? <MenuItem onClick={() => go('/admin')}><AdminPanelSettingsOutlinedIcon fontSize="small" sx={{ mr: 1 }} />Administration</MenuItem> : null}
           <MenuItem onClick={onLogout}><LogoutOutlinedIcon fontSize="small" sx={{ mr: 1 }} />Sign out</MenuItem>
         </Menu>
       </Toolbar>
@@ -91,11 +85,9 @@ function Shell({ user, onLogout }) {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/market" element={null} />
         <Route path="/grid" element={<GridPage />} />
-        <Route path="/calculator" element={<CalculatorPage />} />
         <Route path="/analysis-and-reports" element={<AnalysisReportsPage />} />
         <Route path="/profile" element={<ProfilePage user={user} />} />
         <Route path="/connections" element={<ConnectionsPage />} />
-        <Route path="/admin" element={user.role === 'admin' ? <AdminPage /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Container>

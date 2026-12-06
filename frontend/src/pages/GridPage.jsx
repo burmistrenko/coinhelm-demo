@@ -142,7 +142,7 @@ function QuoteFunds({ quote }) {
   return <Card variant="outlined"><CardContent>
     <Table size="small"><TableBody>
       <TableRow><TableCell>Free on the exchange, USDT</TableCell><TableCell align="right">{money2(quote.nativeAvailableUsdt)}</TableCell></TableRow>
-      <TableRow><TableCell>Reserved for other grids and the Calculator, USDT</TableCell><TableCell align="right">{money2(quote.neutralReservedUsdt)}</TableCell></TableRow>
+      <TableRow><TableCell>Reserved for other grids, USDT</TableCell><TableCell align="right">{money2(quote.neutralReservedUsdt)}</TableCell></TableRow>
       <TableRow><TableCell><b>Available for this launch, USDT</b></TableCell><TableCell align="right"><b>{money2(quote.availableUsdt)}</b></TableCell></TableRow>
       {quote.requiredMarginUsdt != null ? <TableRow><TableCell>Required to launch, USDT</TableCell><TableCell align="right">{money2(quote.requiredMarginUsdt)}</TableCell></TableRow> : null}
     </TableBody></Table>
@@ -2825,7 +2825,7 @@ function GridWorkspace({ accountId, tradingMode, exchange }) {
     if (data.running) {
       const availability = await api.getGridAdditionAvailability();
       if ((availability.conflicts || []).some(row => row.symbol === study.symbol)) {
-        throw new Error(`${study.symbol} is already used by Grid or Calculator. The existing grid was not changed.`);
+        throw new Error(`${study.symbol} is already used by another Grid. The existing grid was not changed.`);
       }
       addDraftRef.current = next; setAddDraft(next); setAddQuote(null); setAddError('');
       setAddAvailability(availability.conflicts || []);
@@ -2834,7 +2834,7 @@ function GridWorkspace({ accountId, tradingMode, exchange }) {
     }
     setGridType('LONG');
     setCreationOpen(true);
-    setNotice({ severity: 'info', text: `Only ${study.symbol} is selected in the form: width, cells, NET, margin and leverage are set. TP/SL saved; check them and perform a fresh Calculator calculation.` });
+    setNotice({ severity: 'info', text: `Only ${study.symbol} is selected in the form: width, cells, NET, margin and leverage are set. TP/SL saved; check them and run a fresh calculation.` });
   };
   const calculateAddition = async () => {
     const config=gridRequestConfig(addDraftRef.current);
@@ -3017,7 +3017,7 @@ function GridWorkspace({ accountId, tradingMode, exchange }) {
       </CardContent></Card>}</PositionControls>)}
     </> : null}
 
-    <CompletedProcessReport api={api} account={account} gridRows={completedHistory}
+    <CompletedProcessReport account={account} gridRows={completedHistory}
       gridLoading={historyLoading} gridError={historyError} reloadGrid={() => loadHistory(false)}
       onOpenGrid={openCycleReport} />
 
@@ -3039,7 +3039,7 @@ function GridWorkspace({ accountId, tradingMode, exchange }) {
           {!running && notice?.severity === 'error' ? <Alert severity="error" sx={{ mb: 2 }}>{notice.text}</Alert> : null}
           {busy === 'start' ? <Alert severity="info" sx={{ mb: 2 }}>Checking parameters and submitting the launch request. Waiting for the server response…</Alert> : null}
           {running && addError ? <Alert severity="error" sx={{ mb: 2 }}>{addError}</Alert> : null}
-          {running && addAvailability.length ? <Alert severity="info" sx={{ mb: 2 }}>Already running: {addAvailability.map(row => `${row.symbol} · ${['GRID', 'NEUTRAL'].includes(row.owner) ? 'Grid' : row.owner === 'CALCULATOR' ? 'Calculator' : 'Unconfirmed'}`).join(', ')}</Alert> : null}
+          {running && addAvailability.length ? <Alert severity="info" sx={{ mb: 2 }}>Already running: {addAvailability.map(row => `${row.symbol} · ${['GRID', 'NEUTRAL'].includes(row.owner) ? 'Grid' : 'Unconfirmed'}`).join(', ')}</Alert> : null}
           {!running && launchBlocked ? <Alert severity="info" sx={{ mb: 2 }}>We check whether the account is occupied by a neutral grid before launching...</Alert> : null}
           {creationDraft ? <GridSetupForm adding={running} draft={creationDraft} setDraft={running ? editAddDraft : setDraft}
             quote={creationQuote} setQuote={running ? setAddQuote : setQuote} tradingMode={tradingMode}

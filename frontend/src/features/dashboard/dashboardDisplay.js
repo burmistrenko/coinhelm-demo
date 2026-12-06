@@ -117,9 +117,6 @@ export function openOrderPurpose(raw) {
     CELL_BUY: { label: 'BUY cell', color: 'success' },
     CELL_SELL: { label: 'SELL cell', color: 'default' },
     GRID_PROTECTION: { label: 'Grid protection', color: 'info' },
-    CALCULATOR_ENTRY: { label: 'Calculator entry', color: 'default' },
-    CALCULATOR_TP: { label: 'Calculator TP', color: 'info' },
-    CALCULATOR_PROTECTION: { label: 'Calculator protection', color: 'info' },
   }[String(raw || '').trim().toUpperCase()] || null;
 }
 

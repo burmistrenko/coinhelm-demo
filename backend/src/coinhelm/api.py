@@ -13,8 +13,7 @@ from uuid import UUID
 import psycopg
 from fastapi import Depends, APIRouter, HTTPException, Query, Request, Response, status
 
-from .auth import AdminUser, CurrentUser, client_ip, public_user
-from .calculator import CalculatorConflictError, CalculatorService
+from .auth import CurrentUser, client_ip, public_user
 from .dashboard import DashboardService, ExchangeConnectionError
 from .exchange.bybit import BybitError
 from .exchange.binance import BinanceConnectionClient, BinanceError, validate_binance_connection
@@ -34,8 +33,6 @@ from .grid_automation import AutomationBusy, GridAutomationRequest, update_contr
 from .models import (
     AiConnectionRequest,
     GridOpportunityRequest,
-    CalculatorPositionCloseRequest,
-    CreateUserRequest,
     DashboardOrderCancelRequest,
     ExchangeConnectionRequest,
     GridAddSymbolRequest,
@@ -52,8 +49,6 @@ from .models import (
     MarketVolatilityRequest,
     MultiGridEnvelope,
     MultiGridConfigRequest,
-    TradeCalculationRequest,
-    TradePlacementRequest,
     LiveTradingUpdateRequest,
     BinanceMarginUpdateRequest,
 )
@@ -1508,187 +1503,6 @@ def exchange_fee_evidence(request: Request, user: CurrentUser,
         raise HTTPException(status_code=502,detail=str(exc)) from exc
 
 
-@router.get("/calculator/context")
-def calculator_context(
-    request: Request,
-    user: CurrentUser,
-    symbol: str = Query(min_length=3, max_length=30),
-) -> dict:
-    try:
-        return CalculatorService(
-            _scoped_profiles(request),
-            request.app.state.security,
-            request.app.state.config.exchange,
-            orders=CalculatorOrderRepository(request.app.state.database),
-            grids=GridRepository(request.app.state.database),
-        ).context(str(user["id"]), symbol)
-    except (ValueError, ExchangeConnectionError) as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except BybitError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
-
-
-@router.post("/calculator/quote")
-def calculator_quote(payload: TradeCalculationRequest, request: Request, user: CurrentUser) -> dict:
-    try:
-        return CalculatorService(
-            _scoped_profiles(request),
-            request.app.state.security,
-            request.app.state.config.exchange,
-            grids=GridRepository(request.app.state.database),
-        ).calculate(str(user["id"]), payload)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except ExchangeConnectionError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except BybitError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
-
-
-@router.get("/calculator/history")
-def calculator_history(
-    request: Request, user: CurrentUser,
-    account_id: UUID = Query(alias="accountId"),
-) -> dict:
-    from .calculator_history import calculator_history_items, calculator_close_ids
-
-    user_id = str(user["id"])
-    account_id = str(account_id)
-    account = _scoped_profiles(request).exchange_connection(user_id, account_id)
-    if not account or account["exchange"] not in {"BINANCE", "BYBIT"}:
-        raise HTTPException(status_code=404, detail="Exchange account not found.")
-    from .completed_economics import read_calculator_archive
-    return _json_value(read_calculator_archive(request.app.state.database, account))
-
-
-@router.post("/calculator/orders")
-def calculator_order(payload: TradePlacementRequest, request: Request, user: CurrentUser) -> dict:
-    try:
-        return CalculatorService(
-            _scoped_profiles(request),
-            request.app.state.security,
-            request.app.state.config.exchange,
-            CalculatorOrderRepository(request.app.state.database),
-            GridRepository(request.app.state.database),
-        ).place(str(user["id"]), payload)
-    except CalculatorConflictError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-    except (ValueError, ExchangeConnectionError) as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except BybitError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
-
-
-@router.get("/calculator/positions/{symbol}/close-quote")
-def calculator_position_close_quote(
-    symbol: str, request: Request, user: CurrentUser,
-) -> dict:
-    try:
-        return CalculatorService(
-            _scoped_profiles(request),
-            request.app.state.security,
-            request.app.state.config.exchange,
-            CalculatorOrderRepository(request.app.state.database),
-            GridRepository(request.app.state.database),
-        ).position_close_quote(str(user["id"]), symbol)
-    except CalculatorConflictError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-    except (ValueError, ExchangeConnectionError) as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except BybitError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
-
-
-@router.post("/calculator/positions/close", status_code=status.HTTP_202_ACCEPTED)
-def close_calculator_position(
-    payload: CalculatorPositionCloseRequest, request: Request, user: CurrentUser,
-) -> dict:
-    try:
-        return CalculatorService(
-            _scoped_profiles(request),
-            request.app.state.security,
-            request.app.state.config.exchange,
-            CalculatorOrderRepository(request.app.state.database),
-            GridRepository(request.app.state.database),
-        ).close_position(str(user["id"]), str(payload.order_id))
-    except CalculatorConflictError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-    except (ValueError, ExchangeConnectionError) as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except BybitError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
-
-
-from .calculator_margin import MarginRequest as CalculatorMarginRequest
-
-
-def _calculator_margin_service(request):
-    return CalculatorService(_scoped_profiles(request), request.app.state.security,
-        request.app.state.config.exchange, CalculatorOrderRepository(request.app.state.database),
-        GridRepository(request.app.state.database))
-
-
-@router.get('/calculator/positions/{order_id}/margin')
-def calculator_margin_state(order_id: UUID, request: Request, user: CurrentUser):
-    from .calculator_margin import state
-    try:
-        return state(request.app.state.database, _calculator_margin_service(request), str(user['id']), str(order_id))
-    except (ValueError, ExchangeConnectionError) as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-    except BybitError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
-
-
-@router.post('/calculator/positions/margin')
-def add_calculator_margin(payload: CalculatorMarginRequest, request: Request, user: CurrentUser):
-    from .calculator_margin import add
-    try:
-        return add(request.app.state.database, _calculator_margin_service(request), str(user['id']), payload)
-    except (ValueError, ExchangeConnectionError) as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-    except BybitError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
-
-
-from .calculator_protection import COMMAND as CALCULATOR_PROTECTION_COMMAND, CalculatorProtectionRequest, queue_protection
-
-
-@router.post("/calculator/positions/protection", status_code=status.HTTP_202_ACCEPTED)
-def update_calculator_protection(payload: CalculatorProtectionRequest, request: Request, user: CurrentUser):
-    user_id = str(user["id"])
-    account = _scoped_profiles(request).selected_exchange_connection(user_id, "CALCULATOR")
-    if not account or account["exchange"] not in {"BYBIT", "BINANCE"}:
-        raise HTTPException(status_code=422, detail="Select the Calculator exchange account.")
-    database = request.app.state.database
-    if not GridRepository(database).worker_online():
-        raise HTTPException(status_code=409, detail="The trading command service is unavailable.")
-    try:
-        command_ids = queue_protection(database, user_id, str(account["id"]), payload)
-    except ValueError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-    return {"commandIds": command_ids}
-
-
-@router.get("/calculator/commands/{command_id}")
-def calculator_command_status(
-    command_id: int, request: Request, user: CurrentUser,
-) -> dict:
-    row = GridRepository(request.app.state.database).command_for_user(
-        str(user["id"]), command_id,
-    )
-    if not row or row["command"] not in {"CLOSE_CALCULATOR_POSITION", CALCULATOR_PROTECTION_COMMAND}:
-        raise HTTPException(status_code=404, detail="Calculator command not found.")
-    if row["command"] == CALCULATOR_PROTECTION_COMMAND:
-        account = _scoped_profiles(request).selected_exchange_connection(str(user["id"]), "CALCULATOR")
-        if not account or str(account["id"]) != str(row.get("exchange_connection_id")):
-            raise HTTPException(status_code=404, detail="Calculator command not found.")
-    return {
-        "commandId": row["id"], "action": row["command"],
-        "status": row["status"], "error": row.get("error_text"),
-        "symbol": row.get("symbol"), "orderId": str(row.get("calculator_order_id") or ""),
-    }
-
-
 def _attach_demo_auto_margin_availability(request: Request, user_id: str, active: dict | None, state: dict | None) -> dict | None:
     """Demo only: read-only auto-margin and downside save availability on each
     symbol row (one shared read: `demo_setting_availability`, imported under its old name).
@@ -2015,7 +1829,7 @@ def start_multi_grid(payload: MultiGridEnvelope, request: Request, user: Current
     try:
         quote = service.calculate(user_id, payload.config)
         if not quote["normal"]:
-            raise ValueError("Launch blocked: fix calculator errors.")
+            raise ValueError("Launch blocked: fix calculation errors.")
         _require_account_live_entry_enabled(
             request, user_id, str(quote["exchangeAccountId"]),
         )
@@ -2826,7 +2640,7 @@ def add_multi_grid_symbol(
         if not plan["normal"]:
             blockers = [str(message) for message in plan.get("blockers") or []]
             raise ValueError(
-                "The new coin did not pass the calculator: "
+                "The new coin did not pass the calculation: "
                 + ("; ".join(blockers) or "reason not received.")
             )
         service.save(user_id, config)
@@ -2898,7 +2712,7 @@ def add_grid_symbols(payload: MultiGridEnvelope, request: Request, user: Current
         if not grids.worker_online():
             raise ValueError('The Grid trading command service is unavailable.')
         if not quote['normal']:
-            raise ValueError('Addition blocked: fix calculator errors for all coins.')
+            raise ValueError('Addition blocked: fix calculation errors for all coins.')
         symbols = grids.add_run_symbols(str(user['id']),str(run['id']),quote['plans'],config.model_dump(mode='json',by_alias=True))
         # STARTING symbols are picked up by the ordinary monitor; no new session.
         return {'runId': str(run['id']), 'symbols': symbols, 'quote': quote, 'status': 'STARTING'}
@@ -3438,50 +3252,6 @@ def save_openai_connection(
     return get_openai_connection(request, user)
 
 
-@router.get("/admin/users")
-def list_users(
-    request: Request,
-    _: AdminUser,
-    search: str = Query(default="", max_length=200),
-    page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=25, alias="pageSize", ge=1, le=100),
-) -> dict:
-    rows, total = UserRepository(request.app.state.database).list(
-        search=search,
-        page=page,
-        page_size=page_size,
-    )
-    return {
-        "items": [
-            {"id": str(row["id"]), "email": row["email"], "createdAt": row["created_at"].isoformat()}
-            for row in rows
-        ],
-        "pagination": {
-            "page": page,
-            "pageSize": page_size,
-            "total": total,
-            "pages": max(1, math.ceil(total / page_size)),
-        },
-    }
-
-
-@router.post("/admin/users", status_code=status.HTTP_201_CREATED)
-def create_user(payload: CreateUserRequest, request: Request, _: AdminUser) -> dict:
-    problems = validate_password(payload.password)
-    if problems:
-        raise HTTPException(status_code=422, detail=problems)
-    users = UserRepository(request.app.state.database)
-    try:
-        user = users.create(
-            str(payload.email),
-            request.app.state.security.hash_password(payload.password),
-            role="user",
-        )
-    except psycopg.errors.UniqueViolation as exc:
-        raise HTTPException(status_code=409, detail="A user with this email already exists") from exc
-    return {"user": public_user(user)}
-
-
 @router.post('/grid/multi/margin-return/{action}')
 def grid_margin_return_action(action: str, payload: dict, request: Request, user: CurrentUser) -> dict | None:
     from .grid_margin_return_api import handle
@@ -3524,12 +3294,6 @@ def grid_restoration_action(action: str, payload: dict, request: Request, user: 
         return handle(request, str(user['id']), payload, action, run)
     except (ValueError, BybitError, ExchangeConnectionError, ArithmeticError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-from .calculator_active_api import router as calculator_active_router
-router.include_router(calculator_active_router)
-
-from .calculator_snapshot_api import router as calculator_snapshot_router
-router.include_router(calculator_snapshot_router)
 
 from .position_partial_close_api import router as position_partial_close_router
 router.include_router(position_partial_close_router)

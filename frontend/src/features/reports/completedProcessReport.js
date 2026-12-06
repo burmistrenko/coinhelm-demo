@@ -5,7 +5,6 @@ import {
 } from './closedTradeFilters.js';
 
 export const GRID = 'Grid';
-export const CALCULATOR = 'Calculator';
 const isNetAmount = (value) => /^[+-]?\d+(?:\.\d+)?$/.test(String(value ?? ''));
 
 export function completedProcessNet(rows) {
@@ -39,20 +38,13 @@ export function rankCompletedCoins(rows) {
   };
 }
 
-export function completedProcessRows(gridRows, calculatorRows, processes, exchange, filters) {
-  const rows = [
-    ...(processes.includes(GRID) ? gridRows.map((row) => ({
-      key: `grid-${row.reportAccount ? `${row.reportAccount.id}-` : ''}${row.run_id}-${row.symbol}-${row.cycle_number}`, process: GRID,
-      symbol: row.symbol, closedAt: row.stopped_at, quantity: row.final_close_quantity,
-      exitPrice: row.final_close_price, gross: row.gross_pnl_usdt, fees: row.fee_by_asset,
-      net: reportGridNet(row, exchange), row,
-    })) : []),
-    ...(processes.includes(CALCULATOR) ? calculatorRows.map((row) => ({
-      key: `calculator-${row.reportAccount ? `${row.reportAccount.id}-` : ''}${row.id}`, process: CALCULATOR, symbol: row.symbol,
-      closedAt: row.closedAt, quantity: row.closedQuantity, entryPrice: row.entryPrice, exitPrice: row.exitPrice,
-      gross: row.gross, fees: row.fees, net: row.net, cancelled: row.status === 'ENTRY_CANCELLED', row,
-    })) : []),
-  ];
+export function completedProcessRows(gridRows, exchange, filters) {
+  const rows = gridRows.map((row) => ({
+    key: `grid-${row.reportAccount ? `${row.reportAccount.id}-` : ''}${row.run_id}-${row.symbol}-${row.cycle_number}`, process: GRID,
+    symbol: row.symbol, closedAt: row.stopped_at, quantity: row.final_close_quantity,
+    exitPrice: row.final_close_price, gross: row.gross_pnl_usdt, fees: row.fee_by_asset,
+    net: reportGridNet(row, exchange), row,
+  }));
   const timestamp = (row) => Number(row.closedAt) || Date.parse(row.closedAt) || 0;
   const shown = filterClosedTrades(rows, filters).sort((left, right) => timestamp(right) - timestamp(left));
   const trades = shown.filter((row) => !row.cancelled);
