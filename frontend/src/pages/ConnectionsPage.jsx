@@ -1,6 +1,6 @@
 import FormControlLabel from '../components/ControlLabel';
-import BinanceAccountStatus from '../components/BinanceAccountStatus';
-import BinanceMarginSettings from '../components/BinanceMarginSettings';
+import BinanceAccountStatus from '../features/exchange/components/BinanceAccountStatus';
+import BinanceMarginSettings from '../features/exchange/components/BinanceMarginSettings';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Alert, Box, Button, Card, CardContent, Chip, Dialog, DialogContent, DialogTitle, IconButton, FormControl, Grid, InputLabel, MenuItem, Select, Stack, Switch, TextField, Typography,
@@ -9,12 +9,12 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import { api } from '../api/client';
-import { ACCOUNTS_CHANGED_EVENT, useAccount } from '../AccountContext';
-import { ACCOUNT_THEMES } from '../themePreference';
+import { ACCOUNTS_CHANGED_EVENT, useAccount } from '../app/AccountContext';
+import { ACCOUNT_THEMES } from '../app/themePreference';
 import ConfirmationDialog from '../components/ConfirmationDialog';
 import FloatingNotice from '../components/FloatingNotice';
-import { connectionNeedsAttention } from '../exchangeCapabilities';
-import { marginModeLabel } from '../exchangeMarginMode';
+import { connectionNeedsAttention } from '../features/exchange/exchangeCapabilities';
+import { marginModeLabel } from '../features/exchange/exchangeMarginMode';
 
 const emptyExchange = { id: '', title: '', exchange: 'BYBIT', tradingMode: 'DEMO', apiKey: '', apiSecret: '', marginMode: null };
 const emptyAi = { baseUrl: '', apiKey: '', apiKeyMasked: '', modelId: '', decisionTimeoutSec: '', maxOutputTokens: '', reasoningEffort: '' };

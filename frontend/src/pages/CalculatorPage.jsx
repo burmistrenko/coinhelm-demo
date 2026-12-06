@@ -1,16 +1,16 @@
-import GridEntryQuote from '../components/GridEntryQuote';
-import ExchangeFeeFields from '../components/ExchangeFeeFields';
+import GridEntryQuote from '../features/grid/components/GridEntryQuote';
+import ExchangeFeeFields from '../features/exchange/components/ExchangeFeeFields';
 import { localizedNumberFormat } from '../i18n/format';
 import FormControlLabel from '../components/ControlLabel';
-import { markPriceRelation, positionPriceColor } from '../positionPriceFacts';
-import { notifyCoinStarted } from '../liquidationReminder';
-import PartialPositionClose from '../components/PartialPositionClose';
-import { calculatorEntryPlan } from '../calculatorEntryManagement';
-import { startVisiblePolling, settledDisplayValues } from '../visiblePolling';
-import CalculatorActiveTrades from '../components/CalculatorActiveTrades';
-import CalculatorProtectionEditor from '../components/CalculatorProtectionEditor';
-import CalculatorMarginEditor from '../components/CalculatorMarginEditor';
-import CompletedProcessReport from '../components/CompletedProcessReport';
+import { markPriceRelation, positionPriceColor } from '../features/positions/positionPriceFacts';
+import { notifyCoinStarted } from '../features/liquidation/liquidationReminder';
+import PartialPositionClose from '../features/positions/components/PartialPositionClose';
+import { calculatorEntryPlan } from '../features/calculator/calculatorEntryManagement';
+import { startVisiblePolling, settledDisplayValues } from '../app/visiblePolling';
+import CalculatorActiveTrades from '../features/calculator/components/CalculatorActiveTrades';
+import CalculatorProtectionEditor from '../features/calculator/components/CalculatorProtectionEditor';
+import CalculatorMarginEditor from '../features/calculator/components/CalculatorMarginEditor';
+import CompletedProcessReport from '../features/reports/components/CompletedProcessReport';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Alert, Autocomplete, Box, Button, Card, CardContent, CircularProgress, Divider,
@@ -18,18 +18,18 @@ import {
 } from '@mui/material';
 import CalculateOutlinedIcon from '@mui/icons-material/CalculateOutlined';
 import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
-import { useAccount } from '../AccountContext';
+import { useAccount } from '../app/AccountContext';
 import ConfirmationDialog from '../components/ConfirmationDialog';
-import CalculatorCloseConfirmation from '../components/CalculatorCloseConfirmation';
+import CalculatorCloseConfirmation from '../features/calculator/components/CalculatorCloseConfirmation';
 import FloatingNotice from '../components/FloatingNotice';
 import ModuleAccountGate from '../components/ModuleAccountGate';
-import { averageAbsoluteCandleMove, calculatorMarketSnapshot } from '../calculatorMarketDisplay';
+import { averageAbsoluteCandleMove, calculatorMarketSnapshot } from '../features/calculator/calculatorMarketDisplay';
 import {
   estimateMarketExecution, fundingMeaning, humanTradeSummary, liveOrderPreview, rangePositionPct,
-} from '../calculatorDecision';
-import { readCalculatorForm, storeCalculatorForm } from '../calculatorFormState';
-import { calculatorEntryNotice, calculatorSubmissionPresentation } from '../calculatorSubmissionState';
-import { coinName, marketOptions, percentText, priceText } from '../marketComparison';
+} from '../features/calculator/calculatorDecision';
+import { readCalculatorForm, storeCalculatorForm } from '../features/calculator/calculatorFormState';
+import { calculatorEntryNotice, calculatorSubmissionPresentation } from '../features/calculator/calculatorSubmissionState';
+import { coinName, marketOptions, percentText, priceText } from '../features/market/marketComparison';
 
 const compact = localizedNumberFormat({ maximumFractionDigits: 2, notation: 'compact' });
 

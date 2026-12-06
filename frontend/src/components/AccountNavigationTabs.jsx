@@ -1,5 +1,5 @@
 import { Tab, Tabs, Typography } from '@mui/material';
-import { canUseTradingModules, connectionNeedsAttention } from '../exchangeCapabilities';
+import { canUseTradingModules, connectionNeedsAttention } from '../features/exchange/exchangeCapabilities';
 
 export const GRID_NAV_PATH = '/grid';
 export const GRID_NAV_REASON_ID = 'grid-navigation-unavailable-reason';

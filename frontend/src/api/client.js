@@ -1,4 +1,4 @@
-import { closedTradePeriodBounds } from '../closedTradeFilters.js';
+import { closedTradePeriodBounds } from '../features/reports/closedTradeFilters.js';
 import { apiErrorMessage } from './errorMessage.js';
 
 const TOKEN_KEY = 'coinhelm-access-token';

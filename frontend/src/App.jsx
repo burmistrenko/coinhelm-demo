@@ -19,11 +19,11 @@ import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import ShowChartOutlinedIcon from '@mui/icons-material/ShowChartOutlined';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { api } from './api/client';
-import { DEFAULT_THEME, userTheme } from './themePreference';
-import { AccountGate, AccountProvider, AccountSelector, useAccount } from './AccountContext';
+import { DEFAULT_THEME, userTheme } from './app/themePreference';
+import { AccountGate, AccountProvider, AccountSelector, useAccount } from './app/AccountContext';
 import {
   AUTH_VIEW, authViewState, bootstrapErrorMessage, isDefinitiveAuthFailure,
-} from './authBootstrap';
+} from './app/authBootstrap';
 import AdminPage from './pages/AdminPage';
 import AnalysisReportsPage from './pages/AnalysisReportsPage';
 import CalculatorPage from './pages/CalculatorPage';
@@ -33,11 +33,11 @@ import GridPage from './pages/GridPage';
 import LoginPage from './pages/LoginPage';
 import MarketPage from './pages/MarketPage';
 import ProfilePage from './pages/ProfilePage';
-import LiquidationAlarm from './components/LiquidationAlarm';
-import LiquidationAlarmProvider, { LiquidationMonitorErrors } from './components/LiquidationAlarmProvider';
-import { buildTheme } from './theme';
+import LiquidationAlarm from './features/liquidation/components/LiquidationAlarm';
+import LiquidationAlarmProvider, { LiquidationMonitorErrors } from './features/liquidation/components/LiquidationAlarmProvider';
+import { buildTheme } from './app/theme';
 import { NotificationProvider } from './components/FloatingNotice';
-import GridOperationsProvider, { GridOperationsNotice } from './components/GridOperationsProvider';
+import GridOperationsProvider, { GridOperationsNotice } from './features/grid/components/GridOperationsProvider';
 
 const nav = [
   ['/', 'Dashboard', <DashboardOutlinedIcon key="dashboard" fontSize="small" />],

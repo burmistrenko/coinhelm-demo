@@ -1,53 +1,53 @@
-import GridEntryQuote from '../components/GridEntryQuote';
-import { longReplenishmentHelp } from '../gridReplenishment';
-import { PlannedGridRange } from '../components/GridRangeDisplay';
-import { gridAutomationSetupDisabledReason, normalizeGridAutomationDraft } from '../gridAutomationAvailability';
+import GridEntryQuote from '../features/grid/components/GridEntryQuote';
+import { longReplenishmentHelp } from '../features/grid/gridReplenishment';
+import { PlannedGridRange } from '../features/grid/components/GridRangeDisplay';
+import { gridAutomationSetupDisabledReason, normalizeGridAutomationDraft } from '../features/grid/gridAutomationAvailability';
 import FormControlLabel from '../components/ControlLabel';
-import { positionPriceFacts } from '../positionPriceFacts';
-import { notifyCoinStarted } from '../liquidationReminder';
-import { directedBudgetFacts } from '../budgetDisplay';
-import PartialPositionClose from '../components/PartialPositionClose';
-import GridCancellationHistory from '../components/GridCancellationHistory';
+import { positionPriceFacts } from '../features/positions/positionPriceFacts';
+import { notifyCoinStarted } from '../features/liquidation/liquidationReminder';
+import { directedBudgetFacts } from '../features/grid/budgetDisplay';
+import PartialPositionClose from '../features/positions/components/PartialPositionClose';
+import GridCancellationHistory from '../features/grid/components/GridCancellationHistory';
 import { EventNotice } from '../components/FloatingNotice';
-import CompletedProcessReport from '../components/CompletedProcessReport';
-import GridFactColumns from '../components/GridFactColumns';
-import GridOrderColumns, { GridOrderRow, GridPartialPartMarker, GridPartialRuleNote, GridOpeningFreezeNote, GridFrozenOrderMarker } from '../components/GridOrderColumns';
-import { frozenLongOrders } from '../gridOrderDisplay';
-import GridAutoMarginHealth from '../components/GridAutoMarginHealth';
+import CompletedProcessReport from '../features/reports/components/CompletedProcessReport';
+import GridFactColumns from '../features/grid/components/GridFactColumns';
+import GridOrderColumns, { GridOrderRow, GridPartialPartMarker, GridPartialRuleNote, GridOpeningFreezeNote, GridFrozenOrderMarker } from '../features/grid/components/GridOrderColumns';
+import { frozenLongOrders } from '../features/grid/gridOrderDisplay';
+import GridAutoMarginHealth from '../features/grid/components/GridAutoMarginHealth';
 import {
   GridAutoMarginSetting, GridCoinDialog, GridCoinSettingsButton, GridFactSettingsButton, gridLifecycleActions, GridManagementMenu,
   GridMarginAmount, GridMarginSettings, GridPositionStatus, GridProtectionLink, GridProtectionSections, GridSettingsFacts,
-} from '../components/GridCoinSettings';
-import { autoMarginStatus } from '../gridAutoMarginStatus.js';
-import { GRID_BUY_STREAK_FACT_MISSING, gridAutoMarginBlockedReason, gridAutomationBlockedReason, gridBuyStreakBlockedReason, gridDownsideBlockedReason, latestGridSymbolRow } from '../gridAutoMarginPolicy.js';
-import { useGridBuyStreakRequests } from '../useGridBuyStreakRequests.js';
-import { useGridAutomationRequests } from '../useGridAutomationRequests.js';
-import { useGridAutoMarginRequests } from '../useGridAutoMarginRequests.js';
-import GridAutoMarginRecovery from '../components/GridAutoMarginRecovery';
-import { useGridDownsideRequests } from '../useGridDownsideRequests.js';
-import { DOWNSIDE_BUFFER_INVALID, downsideBufferChanged, downsideBufferText } from '../gridDownsideRequest.js';
-import GridSettingRecovery from '../components/GridSettingRecovery';
-import NeutralGridPanel from '../components/NeutralGridPanel';
-import GridSymbolActionDialog from '../components/GridSymbolActionDialog';
-import { GridCreationFields, GridCreationForm, GridCreationNumber, GridCreationProtectionFields } from '../components/GridCreationForm';
-import { GridPositionBuildFacts } from '../components/GridPositionBuild';
+} from '../features/grid/components/GridCoinSettings';
+import { autoMarginStatus } from '../features/grid/gridAutoMarginStatus.js';
+import { GRID_BUY_STREAK_FACT_MISSING, gridAutoMarginBlockedReason, gridAutomationBlockedReason, gridBuyStreakBlockedReason, gridDownsideBlockedReason, latestGridSymbolRow } from '../features/grid/gridAutoMarginPolicy.js';
+import { useGridBuyStreakRequests } from '../features/grid/hooks/useGridBuyStreakRequests.js';
+import { useGridAutomationRequests } from '../features/grid/hooks/useGridAutomationRequests.js';
+import { useGridAutoMarginRequests } from '../features/grid/hooks/useGridAutoMarginRequests.js';
+import GridAutoMarginRecovery from '../features/grid/components/GridAutoMarginRecovery';
+import { useGridDownsideRequests } from '../features/grid/hooks/useGridDownsideRequests.js';
+import { DOWNSIDE_BUFFER_INVALID, downsideBufferChanged, downsideBufferText } from '../features/grid/gridDownsideRequest.js';
+import GridSettingRecovery from '../features/grid/components/GridSettingRecovery';
+import NeutralGridPanel from '../features/grid/components/NeutralGridPanel';
+import GridSymbolActionDialog from '../features/grid/components/GridSymbolActionDialog';
+import { GridCreationFields, GridCreationForm, GridCreationNumber, GridCreationProtectionFields } from '../features/grid/components/GridCreationForm';
+import { GridPositionBuildFacts } from '../features/grid/components/GridPositionBuild';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
-import GridSessionCard from '../components/GridSessionCard';
-import GridBuyStreakControl from '../components/GridBuyStreakControl';
-import GridAutomationControls, { GridAutomationSwitches } from '../components/GridAutomationControls';
-import { confirmGridAutomationForWorkspace } from '../gridAutomationConfirmedState.js';
-import GridOrderPriceControl from '../components/GridOrderPriceControl';
-import GridMarginReturn from '../components/GridMarginReturn';
-import GridExtraBuyControl from '../components/GridExtraBuyControl';
-import { LifebuoyOrderMarker, useLifebuoyHistory } from '../components/LifebuoyReports';
-import { scopedPairs, pairTotals } from '../lifebuoyReports';
-import GridLifebuoyControl from '../components/GridLifebuoyControl';
-import GridRestoreControl from '../components/GridRestoreControl';
-import { readGridWorkspace, saveGridWorkspace, retainWorkingEconomics, workingEconomicsRefreshing } from '../gridWorkspaceState';
-import { downsideProtectionStatus } from '../gridDownsideProtection.js';
-import { retainConfirmedGridMargin } from '../gridMarginSnapshot.js';
-import { gridSellStrategies, gridSellStrategyLabel } from '../gridSellStrategy';
-import { describeGridStrategy } from '../gridStrategyDescription.js';
+import GridSessionCard from '../features/grid/components/GridSessionCard';
+import GridBuyStreakControl from '../features/grid/components/GridBuyStreakControl';
+import GridAutomationControls, { GridAutomationSwitches } from '../features/grid/components/GridAutomationControls';
+import { confirmGridAutomationForWorkspace } from '../features/grid/gridAutomationConfirmedState.js';
+import GridOrderPriceControl from '../features/grid/components/GridOrderPriceControl';
+import GridMarginReturn from '../features/grid/components/GridMarginReturn';
+import GridExtraBuyControl from '../features/grid/components/GridExtraBuyControl';
+import { LifebuoyOrderMarker, useLifebuoyHistory } from '../features/grid/components/LifebuoyReports';
+import { scopedPairs, pairTotals } from '../features/grid/lifebuoyReports';
+import GridLifebuoyControl from '../features/grid/components/GridLifebuoyControl';
+import GridRestoreControl from '../features/grid/components/GridRestoreControl';
+import { readGridWorkspace, saveGridWorkspace, retainWorkingEconomics, workingEconomicsRefreshing } from '../features/grid/gridWorkspaceState';
+import { downsideProtectionStatus } from '../features/grid/gridDownsideProtection.js';
+import { retainConfirmedGridMargin } from '../features/grid/gridMarginSnapshot.js';
+import { gridSellStrategies, gridSellStrategyLabel } from '../features/grid/gridSellStrategy';
+import { describeGridStrategy } from '../features/grid/gridStrategyDescription.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert, Box, Button, Card, CardContent, Chip, CircularProgress, ClickAwayListener,
@@ -63,60 +63,60 @@ import StopOutlinedIcon from '@mui/icons-material/StopOutlined';
 import PauseCircleOutlineOutlinedIcon from '@mui/icons-material/PauseCircleOutlineOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { useNavigate } from 'react-router-dom';
-import { useAccount } from '../AccountContext';
+import { useAccount } from '../app/AccountContext';
 import ConfirmationDialog from '../components/ConfirmationDialog';
-import { useGridOperations } from '../components/GridOperationsProvider';
-import { gridOwnPartialCloseRecoveryAllowed } from '../gridOperations';
+import { useGridOperations } from '../features/grid/components/GridOperationsProvider';
+import { gridOwnPartialCloseRecoveryAllowed } from '../features/grid/gridOperations';
 import FloatingNotice from '../components/FloatingNotice';
 import ModuleAccountGate from '../components/ModuleAccountGate';
-import GridMarketStudyPanel from '../components/GridMarketStudyPanel';
-import GridCycleReport from '../components/GridCycleReport';
-import { applyMarketStudyToDraft } from '../gridMarketStudy';
-import { formatPositionPrice, positionPriceChangePct, formatOpenOrderDistance, formatLiquidationDistance, positionLiquidationDistancePct, isLiquidationWarning } from '../dashboardDisplay';
-import { allCyclesMarkedToStop, canChangeCyclePolicy, cyclePolicyRows, workingCycleProgress } from '../gridCyclePolicy';
-import { readCycleRequest, saveCycleRequest, clearCycleRequest } from '../gridCycleRequest';
-import { captureCycleContext } from '../gridCycleContext';
-import { gridCycleConfirmationReason } from '../gridCycleConfirmation';
-import { readStopRequest, saveStopRequest, clearStopRequest } from '../gridStopRequest';
-import { readSymbolActionRequest, saveSymbolActionRequest, clearSymbolActionRequest, symbolActionRecoveryNotice, readRestartRequest, restartRequestValid } from '../gridSymbolActionRequest';
-import { captureStopContext, gridStopConfirmationReason } from '../gridStopConfirmation';
-import { gridParameterFacts } from '../gridParameterFacts';
-import { buyPauseLabel, buyPauseConfirmation } from '../gridBuyPause';
-import { gridBuyConfirmationReason } from '../gridBuyConfirmation';
-import { gridKeepConfirmationReason } from '../gridKeepConfirmation';
+import GridMarketStudyPanel from '../features/grid/components/GridMarketStudyPanel';
+import GridCycleReport from '../features/grid/components/GridCycleReport';
+import { applyMarketStudyToDraft } from '../features/grid/gridMarketStudy';
+import { formatPositionPrice, positionPriceChangePct, formatOpenOrderDistance, formatLiquidationDistance, positionLiquidationDistancePct, isLiquidationWarning } from '../features/dashboard/dashboardDisplay';
+import { allCyclesMarkedToStop, canChangeCyclePolicy, cyclePolicyRows, workingCycleProgress } from '../features/grid/gridCyclePolicy';
+import { readCycleRequest, saveCycleRequest, clearCycleRequest } from '../features/grid/gridCycleRequest';
+import { captureCycleContext } from '../features/grid/gridCycleContext';
+import { gridCycleConfirmationReason } from '../features/grid/gridCycleConfirmation';
+import { readStopRequest, saveStopRequest, clearStopRequest } from '../features/grid/gridStopRequest';
+import { readSymbolActionRequest, saveSymbolActionRequest, clearSymbolActionRequest, symbolActionRecoveryNotice, readRestartRequest, restartRequestValid } from '../features/grid/gridSymbolActionRequest';
+import { captureStopContext, gridStopConfirmationReason } from '../features/grid/gridStopConfirmation';
+import { gridParameterFacts } from '../features/grid/gridParameterFacts';
+import { buyPauseLabel, buyPauseConfirmation } from '../features/grid/gridBuyPause';
+import { gridBuyConfirmationReason } from '../features/grid/gridBuyConfirmation';
+import { gridKeepConfirmationReason } from '../features/grid/gridKeepConfirmation';
 import {
   gridKeepProtectionDisclosure, gridKeepProtectionEditReason, gridKeepProtectionHandoff, gridKeepProtectionReturn,
   gridProtectionRequestApplied, gridProtectionRequestMode, gridProtectionRequestStart, gridProtectionRequestUnmount,
   KEEP_PROTECTION_EDITOR_BUSY, KEEP_PROTECTION_TARGET_GONE,
-} from '../gridKeepProtection';
-import { readBuyRequests, saveBuyRequest, clearBuyRequest, buyRequestNotice } from '../gridBuyRequest';
+} from '../features/grid/gridKeepProtection';
+import { readBuyRequests, saveBuyRequest, clearBuyRequest, buyRequestNotice } from '../features/grid/gridBuyRequest';
 import {
   clearProtectionRequest, prepareProtectionRequest, protectionLookupFailure, protectionLookupStep,
   protectionRequestIdentity, protectionRequestMatchesContext, protectionSeedAfterProof, readProtectionRequest, readProtectionStored,
   saveProtectionRequest, PROTECTION_RECOVERY_TEXT, PROTECTION_REQUEST_BUSY, PROTECTION_REQUEST_CONTEXT_BLOCKED,
   PROTECTION_REQUEST_REFUSED, PROTECTION_REQUEST_SEALED, PROTECTION_REQUEST_STORAGE_BLOCKED, PROTECTION_SEAL_LABEL,
-} from '../gridProtectionRequest';
+} from '../features/grid/gridProtectionRequest';
 import {
   clearMarginRequest, marginLookupFailure, marginLookupStep, marginRecoveryView, marginRequestIdentity,
   marginRequestMatchesContext, marginRequestPayload, prepareMarginRequest, readMarginRequest, readMarginStored,
   saveMarginRequest, MARGIN_REQUEST_BUSY, MARGIN_REQUEST_CONTEXT_BLOCKED, MARGIN_REQUEST_NOT_SENT,
   MARGIN_REQUEST_REFUSED, MARGIN_REQUEST_REJECTED, MARGIN_REQUEST_SEALED, MARGIN_REQUEST_STORAGE_BLOCKED,
   MARGIN_REQUEST_LOOKUP_FAILED, MARGIN_REQUEST_UNREADABLE,
-} from '../gridMarginRequest';
-import { gridOrdersWithPairs } from '../gridOrderDisplay';
+} from '../features/grid/gridMarginRequest';
+import { gridOrdersWithPairs } from '../features/grid/gridOrderDisplay';
 import {
   gridConfirmationSessions, gridDecimalInput, gridFirstEntryPrice, gridFirstEntryPriceMovePct, gridMarginAmountError, gridMarginGuardStep,
   gridPositionState, gridProtectionChangeSet, gridProtectionGuardStep, gridProtectionQuoteAdmitted, gridStopPositionReason,
   GRID_PROTECTION_SETTINGS_READ_ONLY, gridProtectionSettingsReadOnly,
   positionMarginSnapshot, positionProtectionSnapshot,
-} from '../gridPositionControl';
-import { withGridStopLoss } from '../gridProfitProtection';
-import { explicitGridDraft, initialGridLots } from '../gridSetupGeometry';
-import { gridRequestConfig } from '../gridRequestConfig';
-import { isTerminalGridStatus, gridPositionForSymbol, visibleWorkingGridSymbols, gridSymbolCommandResult, gridRestartRecoveryResult, gridAdditionResult } from '../gridStatus';
-import { coinName, marketOptions, normalizeSymbol } from '../marketComparison';
-import GridCoinTitle, { GridStrategyBadge } from '../components/GridCoinTitle';
-import { currentGridAccounting, gridEconomicsKey, gridEconomicsValues, gridMarkRows, gridEconomicsMessages } from '../gridEconomics';
+} from '../features/grid/gridPositionControl';
+import { withGridStopLoss } from '../features/grid/gridProfitProtection';
+import { explicitGridDraft, initialGridLots } from '../features/grid/gridSetupGeometry';
+import { gridRequestConfig } from '../features/grid/gridRequestConfig';
+import { isTerminalGridStatus, gridPositionForSymbol, visibleWorkingGridSymbols, gridSymbolCommandResult, gridRestartRecoveryResult, gridAdditionResult } from '../features/grid/gridStatus';
+import { coinName, marketOptions, normalizeSymbol } from '../features/market/marketComparison';
+import GridCoinTitle, { GridStrategyBadge } from '../features/grid/components/GridCoinTitle';
+import { currentGridAccounting, gridEconomicsKey, gridEconomicsValues, gridMarkRows, gridEconomicsMessages } from '../features/grid/gridEconomics';
 
 const MAX_COINS = 12;
 const money = (value, digits = 2) => (typeof value === 'number' || typeof value === 'string') && String(value).trim() !== '' && Number.isFinite(Number(value)) ? Number(value).toLocaleString('en-US', { maximumFractionDigits: digits }) : '—';

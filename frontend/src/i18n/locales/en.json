@@ -3063,7 +3063,7 @@
   "m_a804b3d0fd2f3a6c": "Two sides of the budget or volume step are not confirmed.",
   "m_3fbbb8f9b69b7b3b": "The volume does not fit into equal half of the budget. Recalculate the grid.",
   "m_2cc48c7dcad596cb": "The test parameters for both ladders have not been confirmed.",
-  "m_ff443db172d6bfe6": "Before entry: the first opening cell does not provide a 3% distance to liquidation at the selected leverage, step and fees.",
+  "m_ff443db172d6bfe6": "Before opening a position: the first opening cell does not provide a 3% distance to liquidation at the selected leverage, step and fees.",
   "m_7cccff565fb68c37": "Margin is being added. Awaiting operation completion and exchange confirmation.",
   "m_37957bac077ce4e3": "Reconciling the submitted exchange TP. Duplicate placement and competing changes are blocked until confirmation.",
   "m_594c44bc657c0b7c": "Grid recovery: checking pair cancellations, margins and orders. The history of the original cycle is preserved; resending is blocked.",

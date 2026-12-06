@@ -9,15 +9,15 @@ import { createFilterOptions } from '@mui/material/Autocomplete';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
 import ShowChartOutlinedIcon from '@mui/icons-material/ShowChartOutlined';
 import { useLocation } from 'react-router-dom';
-import { useAccount } from '../AccountContext';
-import MarketCandlestickChart from '../components/MarketCandlestickChart';
-import MarketComparisonChart from '../components/MarketComparisonChart';
-import { marketCandleFailure } from '../marketCandleFailure.js';
+import { useAccount } from '../app/AccountContext';
+import MarketCandlestickChart from '../features/market/components/MarketCandlestickChart';
+import MarketComparisonChart from '../features/market/components/MarketComparisonChart';
+import { marketCandleFailure } from '../features/market/marketCandleFailure.js';
 import {
   chartCandles, coinName, compareCandles, marketColorsForSymbols, marketOptions, marketPeriods,
   marketFreshnessText, marketRefreshOutcome, mergeMarketSeries, normalizeSymbol, percentText, priceText,
   sortMarketSymbols,
-} from '../marketComparison';
+} from '../features/market/marketComparison';
 
 const MAX_COINS = 12;
 const filterCoins = createFilterOptions();

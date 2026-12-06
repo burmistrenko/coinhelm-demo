@@ -1,6 +1,6 @@
 import { localizedNumberFormat } from '../i18n/format';
-import { positionPriceColor, markPriceRelation } from '../positionPriceFacts';
-import PartialPositionClose from '../components/PartialPositionClose';
+import { positionPriceColor, markPriceRelation } from '../features/positions/positionPriceFacts';
+import PartialPositionClose from '../features/positions/components/PartialPositionClose';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert, Box, Button, Card, CardContent, Chip, CircularProgress, FormControl, Grid, IconButton, InputLabel, MenuItem, Select, Skeleton, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, TextField, Tooltip, Typography,
@@ -8,18 +8,18 @@ import {
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 import { useNavigate } from 'react-router-dom';
-import { AccountGate, useAccount } from '../AccountContext';
+import { AccountGate, useAccount } from '../app/AccountContext';
 import ConfirmationDialog from '../components/ConfirmationDialog';
-import { useGridOperations } from '../components/GridOperationsProvider';
+import { useGridOperations } from '../features/grid/components/GridOperationsProvider';
 import FloatingNotice from '../components/FloatingNotice';
-import LiquidationAlarm from '../components/LiquidationAlarm';
+import LiquidationAlarm from '../features/liquidation/components/LiquidationAlarm';
 import {
   closedTradesFeeTotals, closedTradesGrossPnlTotal, closedTradesMarketNetTotal,
   closedTradesPnlTotal, filterClosedTrades,
-} from '../closedTradeFilters';
-import { LifebuoyTradeResult, LifebuoyOpenOrderLabel, useLifebuoyHistory } from '../components/LifebuoyReports';
-import { tradePair, openOrderPair, sellPurchaseBasis } from '../lifebuoyReports';
-import { readDashboardWorkspace, saveDashboardWorkspace } from '../dashboardWorkspaceState';
+} from '../features/reports/closedTradeFilters';
+import { LifebuoyTradeResult, LifebuoyOpenOrderLabel, useLifebuoyHistory } from '../features/grid/components/LifebuoyReports';
+import { tradePair, openOrderPair, sellPurchaseBasis } from '../features/grid/lifebuoyReports';
+import { readDashboardWorkspace, saveDashboardWorkspace } from '../features/dashboard/dashboardWorkspaceState';
 import {
   dashboardRefreshAllowed, dashboardResponseMatches,
   filterOpenOrders, formatOpenOrderCreatedAt, sortOpenOrdersByDistance,
@@ -28,7 +28,7 @@ import {
   isWarningOpenOrderStatus, normalizeOpenOrderStatus, openOrderDirectionCode, openOrderStatusLabel,
   openOrderPurpose, openOrderTargetPrice,
   formatLiquidationDistance, isLiquidationWarning, positionLiquidationDistancePct,
-} from '../dashboardDisplay';
+} from '../features/dashboard/dashboardDisplay';
 
 const number = localizedNumberFormat({ maximumFractionDigits: 8 });
 const money = localizedNumberFormat({ minimumFractionDigits: 2, maximumFractionDigits: 2 });

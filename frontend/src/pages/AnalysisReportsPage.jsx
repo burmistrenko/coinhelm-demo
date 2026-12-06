@@ -5,19 +5,19 @@ import {
   TextField, Typography,
 } from '@mui/material';
 import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
-import { useAccount } from '../AccountContext';
+import { useAccount } from '../app/AccountContext';
 import { createAccountApi } from '../api/client';
-import { LifebuoyReports, useLifebuoyHistory } from '../components/LifebuoyReports';
-import GridCycleReport from '../components/GridCycleReport';
-import MarketAnalysisPanel from '../components/MarketAnalysisPanel';
-import PriceChangesPanel from '../components/PriceChangesPanel';
-import GridOpportunitiesPanel from '../components/GridOpportunitiesPanel';
-import { canUseTradingModules } from '../exchangeCapabilities';
-import { CompletedProcessPicker, CompletedProcessTable } from '../components/CompletedProcessReport';
-import CompletedCoinCharts from '../components/CompletedCoinCharts';
-import { CALCULATOR, GRID, completedProcessNet, completedProcessRows, rankCompletedCoins } from '../completedProcessReport';
-import { normalizeSymbol } from '../marketComparison';
-import { mergeAccountGridHistory, reportSignedMoney, selectReportAccounts, sortReportGrids } from '../analysisReports';
+import { LifebuoyReports, useLifebuoyHistory } from '../features/grid/components/LifebuoyReports';
+import GridCycleReport from '../features/grid/components/GridCycleReport';
+import MarketAnalysisPanel from '../features/market/components/MarketAnalysisPanel';
+import PriceChangesPanel from '../features/reports/components/PriceChangesPanel';
+import GridOpportunitiesPanel from '../features/grid/components/GridOpportunitiesPanel';
+import { canUseTradingModules } from '../features/exchange/exchangeCapabilities';
+import { CompletedProcessPicker, CompletedProcessTable } from '../features/reports/components/CompletedProcessReport';
+import CompletedCoinCharts from '../features/reports/components/CompletedCoinCharts';
+import { CALCULATOR, GRID, completedProcessNet, completedProcessRows, rankCompletedCoins } from '../features/reports/completedProcessReport';
+import { normalizeSymbol } from '../features/market/marketComparison';
+import { mergeAccountGridHistory, reportSignedMoney, selectReportAccounts, sortReportGrids } from '../features/reports/analysisReports';
 
 const historyLoaders = {
   [GRID]: (api, id) => api.getMultiGridHistory(id),

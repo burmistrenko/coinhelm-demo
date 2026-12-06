@@ -1,7 +1,7 @@
-import { useAccount } from '../AccountContext';
+import { useAccount } from '../app/AccountContext';
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useReducer } from 'react';
 import { Alert, Box, Portal, Stack } from '@mui/material';
-import { noticeContent, notificationQueue, visibleNotifications } from '../notificationQueue';
+import { noticeContent, notificationQueue, visibleNotifications } from '../app/notificationQueue';
 
 const NoticeContext = createContext(null);
 
