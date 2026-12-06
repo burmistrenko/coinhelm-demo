@@ -74,6 +74,8 @@ frontend/
   i18n/                  translation build plugin and catalog check
 deploy/                  container entrypoint and example configuration
 docs/                    architecture and integration notes
+agents/                  rules for AI coding agents: security, trading safety, data, workflow
+AGENTS.md                entry point for agent tools (CLAUDE.md points here)
 ```
 
 ## Run locally
