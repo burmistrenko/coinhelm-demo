@@ -95,8 +95,9 @@ def test_placeholder_sections_match_dashboard_shapes(snapshot, exchange):
     assert summary["asOf"] and account["asset"] == "USDT"
     for key in ("equity", "walletBalance", "unrealisedPnl", "availableUsdt", "availableUsdtBasis", "inWorkUsdt"):
         assert account[key], key
+    # A Neutral Grid starts flat, so an account may have open orders and no position yet.
     positions = account_snapshot(exchange, "positions")
-    assert positions["positions"] and {order["symbol"] for order in positions["openOrders"]} <= {
+    assert {order["symbol"] for order in positions["openOrders"]} <= {
         position["symbol"] for position in positions["positions"]}
     orders = account_snapshot(exchange, "open-orders")["openOrders"]
     assert orders and all(order["orderId"] and order["status"] for order in orders)
@@ -112,12 +113,12 @@ def test_dashboard_uses_placeholder_data_without_keys(snapshot):
     from coinhelm.dashboard import DashboardService
 
     service = DashboardService.__new__(DashboardService)
-    row = {"id": "acc", "title": "Bybit Demo", "exchange": "BYBIT", "trading_mode": "DEMO"}
+    row = {"id": "acc", "title": "Binance Demo", "exchange": "BINANCE", "trading_mode": "DEMO"}
     service._profiles = type("Profiles", (), {"exchange_connection": lambda self, user, account: row})()
     annotated = []
     service._annotate = lambda user, account, result, include_closed_order_ids: annotated.append(sorted(result))
     result = service.load_section("user", "acc", "positions")
-    assert result["exchangeAccount"]["title"] == "Bybit Demo"
+    assert result["exchangeAccount"]["title"] == "Binance Demo"
     assert result["positions"] and "openOrders" not in result
     assert annotated and "openOrders" in annotated[0]
 
