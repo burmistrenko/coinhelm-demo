@@ -19,6 +19,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from
 import { api } from './api/client';
 import { setDemoState } from './api/demoMode';
 import DemoBanner from './app/DemoBanner';
+import DemoNotices from './app/DemoWelcome';
 import { DEFAULT_THEME, userTheme } from './app/themePreference';
 import { AccountGate, AccountProvider, AccountSelector, useAccount } from './app/AccountContext';
 import {
@@ -78,6 +79,7 @@ function Shell({ user, onLogout }) {
       <GridNavigationUnavailableNotice reason={gridNavReason} />
     </AppBar>
     <DemoBanner />
+    <DemoNotices />
     <GridOperationsNotice />
     <Container maxWidth="xl" sx={{ py: { xs: 2, md: 4 } }}>
       <LiquidationMonitorErrors />
@@ -154,6 +156,7 @@ function Root() {
   const logout = () => { setUser(null); setThemeName(DEFAULT_THEME); void api.logout(); };
   const view = authViewState({ booting, user, bootstrapError });
   return <ThemeProvider theme={theme}><CssBaseline />
+    {view === AUTH_VIEW.LOGIN || view === AUTH_VIEW.ERROR ? <DemoNotices /> : null}
     {view === AUTH_VIEW.BOOTING || view === AUTH_VIEW.ERROR
       ? <Box sx={{ position: 'fixed', top: 16, right: 16, zIndex: 1500 }}><LanguageSelector /></Box> : null}
     {view === AUTH_VIEW.BOOTING
