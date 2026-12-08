@@ -15,6 +15,26 @@ the grid runs, and keeps an exchange-reconciled record of every completed cycle.
 
 **Live demo:** https://13-50-216-236.sslip.io — sign in as the pre-filled guest.
 
+## Screenshots
+
+**Dashboard** — balances, positions with liquidation distance, open orders (Binance, Black & Gold theme)
+![Dashboard](docs/screenshots/dashboard.jpg)
+
+**Long Grid in progress** — prices, cycle result, grid parameters, margin budget and protection for each coin
+![Long Grid](docs/screenshots/long-grid.jpg)
+
+**Neutral Grid in progress** — BUY and SELL cells resting on the exchange around the grid centre (Bybit)
+![Neutral Grid](docs/screenshots/neutral-grid.jpg)
+
+**Analysis and reports** — NET by coin and completed Grids reconciled with exchange records
+![Analysis and reports](docs/screenshots/reports.jpg)
+
+**Volatility top 30** — the ranking used to choose coins for a Grid
+![Volatility top 30](docs/screenshots/volatility.jpg)
+
+**Market** — live price change of several coins on one chart, from public exchange data
+![Market](docs/screenshots/market.jpg)
+
 ## Highlights
 
 - **Three grid strategies.** Long, Short and Neutral grids with their own lifecycle:
