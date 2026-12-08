@@ -23,7 +23,9 @@ export AWS_PROFILE=coinhelm AWS_REGION=eu-north-1
 
 ## Update to a new version
 
-CI publishes a new image after every push to `main`. On the server:
+CI publishes a new image after every push to `main`. Wait until the run on the **Actions**
+tab of the repository is green: until then `docker compose pull` still gets the previous
+image. Then, on the server:
 
 ```bash
 ssh coinhelm
