@@ -75,8 +75,8 @@ export function DemoWelcome({ onClosed }) {
             </SourceCard>
           </Grid>
         </Grid>
-        <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ p: 2, borderRadius: 2, bgcolor: 'action.hover' }}>
-          <LockOutlinedIcon fontSize="small" sx={{ mt: 0.25, color: 'text.secondary' }} />
+        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ p: 2, borderRadius: 2, bgcolor: 'action.hover' }}>
+          <LockOutlinedIcon fontSize="small" sx={{ flexShrink: 0, color: 'text.secondary' }} />
           <Typography variant="body2" color="text.secondary">Read-only: nothing here places orders or changes settings. The server holds no exchange keys, and the demo accounts use exchange test funds, not real money.</Typography>
         </Stack>
       </Stack>
