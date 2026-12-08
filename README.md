@@ -1,5 +1,7 @@
 # CoinHelm
 
+[![CI](https://github.com/burmistrenko/coinhelm-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/burmistrenko/coinhelm-demo/actions/workflows/ci.yml)
+
 **Self-hosted workspace for grid trading on crypto futures — Long, Short and Neutral grids on Bybit and Binance.**
 
 CoinHelm is a full-stack application I built and use for my own trading: it plans a grid
@@ -128,6 +130,14 @@ make test                        # frontend (node:test) and backend (pytest) sui
   demo data (equity = wallet + unrealised PnL, position PnL from entry, mark and size,
   margin in use, protective prices on the right side of the market, references between
   imported rows).
+
+### Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs both suites and the frontend
+build on every push and pull request. After they pass on `main`, it builds the container
+image for `linux/amd64` and `linux/arm64` and publishes it to GitHub Container Registry as
+`ghcr.io/burmistrenko/coinhelm-demo` (`latest` and the short commit SHA). Servers pull the
+published image instead of building it, so even a 1 GB machine can run the demo.
 
 ## Status
 

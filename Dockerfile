@@ -1,7 +1,9 @@
-FROM node:22-alpine AS frontend-build
+# The frontend bundle is the same on every CPU, so it is built once on the build machine's
+# own platform; only the Python stage is built per target platform.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend-build
 WORKDIR /build/frontend
 COPY frontend/package*.json ./
-RUN npm install
+RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 

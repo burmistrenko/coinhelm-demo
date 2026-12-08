@@ -1,0 +1,11 @@
+# Only what the Dockerfile copies belongs in the build context.
+.git
+.github
+.export
+local-secrets
+deploy/local
+**/node_modules
+frontend/dist
+**/__pycache__
+**/.pytest_cache
+*.log
