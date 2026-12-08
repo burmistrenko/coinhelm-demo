@@ -38,6 +38,12 @@ class DemoConfig:
         }
 
 
+def guest_sign_in_exempt_from_lockout(config: DemoConfig, email: str) -> bool:
+    """The guest password is public on the demo, so locking it after failed attempts protects
+    nothing and would let anyone lock every visitor out by typing a wrong password."""
+    return config.enabled and email.strip().lower() == config.guest_email
+
+
 def load_demo_config(section: dict | None) -> DemoConfig:
     section = section or {}
     config = DemoConfig(

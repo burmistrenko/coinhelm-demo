@@ -13,7 +13,7 @@ from uuid import UUID
 import psycopg
 from fastapi import Depends, APIRouter, HTTPException, Query, Request, Response, status
 
-from .demo import snapshot_value
+from .demo import guest_sign_in_exempt_from_lockout, snapshot_value
 from .auth import CurrentUser, client_ip, public_user
 from .dashboard import DashboardService, ExchangeConnectionError
 from .exchange.bybit import BybitError
@@ -652,7 +652,7 @@ def login(payload: LoginRequest, request: Request, response: Response) -> dict:
     email = str(payload.email).strip().lower()
     attempts = LoginAttemptRepository(request.app.state.database)
     security_config = request.app.state.config.security
-    if attempts.recent_failures(
+    if not guest_sign_in_exempt_from_lockout(request.app.state.config.demo, email) and attempts.recent_failures(
         email,
         window_minutes=security_config.login_window_minutes,
     ) >= security_config.login_failure_limit:

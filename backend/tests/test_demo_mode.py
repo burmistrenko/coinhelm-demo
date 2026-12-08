@@ -142,3 +142,12 @@ def test_public_info_reports_when_the_placeholder_data_was_captured(snapshot):
 
     info = DemoConfig(enabled=True, guest_email="demo@coinhelm.app", guest_password="x").public_info()
     assert info["snapshotAt"] == snapshot_time() and snapshot_time().startswith("2026-")
+
+
+def test_only_the_public_guest_sign_in_is_exempt_from_lockout():
+    from coinhelm.demo import guest_sign_in_exempt_from_lockout
+
+    demo = DemoConfig(enabled=True, guest_email="demo@coinhelm.app", guest_password="x")
+    assert guest_sign_in_exempt_from_lockout(demo, " Demo@CoinHelm.app ")
+    assert not guest_sign_in_exempt_from_lockout(demo, "owner@example.com")
+    assert not guest_sign_in_exempt_from_lockout(DemoConfig(), "demo@coinhelm.app")
