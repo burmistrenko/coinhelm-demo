@@ -151,3 +151,16 @@ def test_only_the_public_guest_sign_in_is_exempt_from_lockout():
     assert guest_sign_in_exempt_from_lockout(demo, " Demo@CoinHelm.app ")
     assert not guest_sign_in_exempt_from_lockout(demo, "owner@example.com")
     assert not guest_sign_in_exempt_from_lockout(DemoConfig(), "demo@coinhelm.app")
+
+
+def test_working_grid_result_without_exchange_keys_is_unconfirmed_not_an_error():
+    from coinhelm.api import unconfirmed_working_economics
+
+    view = {"symbols": [
+        {"run_id": "r", "symbol": "ADAUSDT", "cycle_number": 1, "cycle_generation": "g1", "status": "RUNNING"},
+        {"run_id": "r", "symbol": "XRPUSDT", "cycle_number": 2, "cycle_generation": "g2", "status": "STOPPED"},
+    ]}
+    assert unconfirmed_working_economics(view, "Exchange keys are not filled in.") == [{
+        "run_id": "r", "symbol": "ADAUSDT", "cycle_number": 1, "cycle_generation": "g1",
+        "accounting": {"status": "UNCONFIRMED", "message": "Exchange keys are not filled in."},
+    }]

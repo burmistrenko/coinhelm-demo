@@ -1667,6 +1667,22 @@ def multi_grid_history(
     return response
 
 
+WORKING_CYCLE_STATUSES = frozenset({'RUNNING', 'POSITION_ONLY', 'STOPPING', 'RESTARTING'})
+
+
+def working_cycles(view: dict) -> list[dict]:
+    return [cycle for cycle in view['symbols'] if cycle.get('status') in WORKING_CYCLE_STATUSES]
+
+
+def cycle_identity(cycle: dict) -> dict:
+    return {k: cycle.get(k) for k in ('run_id', 'symbol', 'cycle_number', 'cycle_generation')}
+
+
+def unconfirmed_working_economics(view: dict, message: str) -> list[dict]:
+    return [{**cycle_identity(cycle), 'accounting': {'status': 'UNCONFIRMED', 'message': message}}
+            for cycle in working_cycles(view)]
+
+
 @router.get('/grid/multi/economics')
 def multi_grid_working_economics(request: Request, user: CurrentUser,
     account_id: str = Query(alias='accountId')) -> dict:
@@ -1685,12 +1701,15 @@ def multi_grid_working_economics(request: Request, user: CurrentUser,
     if not view:
         return {'items': items}
     service = _dashboard_service(request)
-    connection, key, secret = service._connection(user_id, account_id)
+    try:
+        connection, key, secret = service._connection(user_id, account_id)
+    except ExchangeConnectionError:
+        # An account without keys (the read-only demo has none) keeps its working result
+        # unconfirmed instead of failing the whole Grid page.
+        return {'items': _json_value(unconfirmed_working_economics(view, 'Exchange keys are not filled in.'))}
     with service._client(connection, key, secret) as client:
-        for cycle in view['symbols']:
-            if cycle.get('status') not in {'RUNNING', 'POSITION_ONLY', 'STOPPING', 'RESTARTING'}:
-                continue
-            identity = {k: cycle.get(k) for k in ('run_id', 'symbol', 'cycle_number', 'cycle_generation')}
+        for cycle in working_cycles(view):
+            identity = cycle_identity(cycle)
             try:
                 result = ordinary_cycle_economics(Scope(exchange, account_id, str(active['id']),
                     cycle['symbol'], int(cycle['cycle_number'])), cycle, client)
