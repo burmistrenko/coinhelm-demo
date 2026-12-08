@@ -74,7 +74,7 @@ frontend/
     features/            grid, dashboard, market, reports, positions, liquidation, exchange
     i18n/                English/Ukrainian catalogs and display helpers
   i18n/                  translation build plugin and catalog check
-deploy/                  container entrypoint and example configuration
+deploy/                  container entrypoint, demo data, example configuration, single-server setup (server/)
 docs/                    architecture and integration notes
 agents/                  rules for AI coding agents: security, trading safety, data, workflow
 AGENTS.md                entry point for agent tools (CLAUDE.md points here)
@@ -109,6 +109,23 @@ showcase: the server refuses every state-changing request except signing in and 
 (HTTP 405, `DEMO_READ_ONLY`), the client does not send such requests at all, the login
 page pre-fills the guest credentials and offers *Continue as guest*, and every page
 shows a read-only banner. With the flag off the application behaves normally.
+
+## Deploy the demo
+
+A single Linux server with Docker runs the public demo: PostgreSQL, the image published by CI
+and [Caddy](https://caddyserver.com/) in front, which obtains and renews the HTTPS certificate.
+Only ports 80 and 443 are exposed.
+
+```bash
+git clone https://github.com/burmistrenko/coinhelm-demo.git
+cd coinhelm-demo/deploy/server
+./init.sh demo.example.com   # secrets, config and site address; without a domain: <ip>.sslip.io
+docker compose up -d
+```
+
+`init.sh` generates the database password and keys into `secrets/` (git-ignored) and copies
+[`config.toml.example`](deploy/server/config.toml.example) with demo mode on. Update with
+`docker compose pull && docker compose up -d`.
 
 ## Tests
 

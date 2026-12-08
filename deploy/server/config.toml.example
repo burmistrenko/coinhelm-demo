@@ -1,0 +1,41 @@
+[database]
+host = "db"
+port = 5432
+name = "coinhelm"
+user = "coinhelm"
+password_file = "/run/secrets/db_password"
+
+[security]
+auth_signing_key_file = "/run/secrets/auth_signing_key"
+credential_encryption_key_file = "/run/secrets/credential_encryption_key"
+access_token_minutes = 720
+refresh_token_days = 30
+refresh_cookie_secure = true
+login_failure_limit = 5
+login_window_minutes = 15
+
+[http]
+host = "0.0.0.0"
+port = 8080
+cors_origins = []
+
+[exchange]
+request_timeout_seconds = 10
+recv_window_ms = 5000
+bybit_demo_base_url = "https://api-demo.bybit.com"
+bybit_live_base_url = "https://api.bybit.com"
+bybit_demo_private_ws_url = "wss://stream-demo.bybit.com/v5/private"
+bybit_live_private_ws_url = "wss://stream.bybit.com/v5/private"
+# Binance connection verification (read-only)
+binance_live_base_url = "https://fapi.binance.com"
+binance_demo_base_url = "https://demo-fapi.binance.com"
+binance_wallet_base_url = "https://api.binance.com"
+
+# Public read-only showcase: every state-changing request is refused except
+# signing in and out; the login page offers the guest credentials below.
+[demo]
+enabled = true
+guest_email = "demo@coinhelm.app"
+guest_password = "CoinHelmDemo2026"
+snapshot_label = "2026-12-06"
+account_snapshot_file = "/app/demo/account_snapshot.json"

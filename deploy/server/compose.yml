@@ -1,0 +1,67 @@
+# Public read-only demo on a single server: PostgreSQL, the published application image
+# and Caddy in front for HTTPS. Only Caddy is reachable from outside (ports 80 and 443).
+# Prepare once with ./init.sh, then: docker compose up -d
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: coinhelm
+      POSTGRES_USER: coinhelm
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coinhelm -d coinhelm"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    image: ghcr.io/burmistrenko/coinhelm-demo:${COINHELM_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      COINHELM_REQUEST_BUDGET: /app/request-budget/budget.sqlite3
+      COINHELM_REQUEST_ROLE: app
+    volumes:
+      - request_budget:/app/request-budget
+      - ./config.toml:/app/config/config.toml:ro
+    secrets:
+      - db_password
+      - auth_signing_key
+      - credential_encryption_key
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  postgres:
+  request_budget:
+  caddy_data:
+  caddy_config:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+  auth_signing_key:
+    file: ./secrets/auth_signing_key.txt
+  credential_encryption_key:
+    file: ./secrets/credential_encryption_key.txt

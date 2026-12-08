@@ -59,3 +59,8 @@ temp/
 *.tmp.*
 *.bak
 *.zip
+
+# Demo server: generated on the server by deploy/server/init.sh
+deploy/server/secrets/
+deploy/server/config.toml
+deploy/server/.env
