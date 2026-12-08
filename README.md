@@ -175,7 +175,8 @@ docker compose up -d
 
 `init.sh` generates the database password and keys into `secrets/` (git-ignored) and copies
 [`config.toml.example`](deploy/server/config.toml.example) with demo mode on. Update with
-`docker compose pull && docker compose up -d`.
+`docker compose pull && docker compose up -d`. Day-to-day operation (logs, rollback, removing
+the AWS resources) is in [docs/SERVER.md](docs/SERVER.md).
 
 ## Tests
 
