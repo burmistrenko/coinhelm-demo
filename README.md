@@ -13,6 +13,8 @@ the grid runs, and keeps an exchange-reconciled record of every completed cycle.
 > accounts and a snapshot of running grids, while market data is live from public
 > exchange APIs. No API keys are stored in the demo.
 
+**Live demo:** https://13-50-216-236.sslip.io — sign in as the pre-filled guest.
+
 ## Highlights
 
 - **Three grid strategies.** Long, Short and Neutral grids with their own lifecycle:

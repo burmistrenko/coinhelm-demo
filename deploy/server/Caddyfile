@@ -12,5 +12,13 @@
 		-Server
 	}
 
+	# Scanners probe every new site for leaked files and admin panels (/.env, /.git/config,
+	# /wp-admin, *.php). The app would answer them with its single-page shell; refuse them here.
+	@probes {
+		path /.* *.php /wp-* /cgi-bin* /actuator*
+		not path /.well-known/*
+	}
+	respond @probes 404
+
 	reverse_proxy app:8080
 }
